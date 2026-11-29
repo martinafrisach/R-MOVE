@@ -25,7 +25,10 @@ PROC = DATA / "processed"
 RM = PROC / "rmove"
 RAW = DATA / "raw"
 
-# Qué necesita cada pieza del proyecto. Patrones glob relativos a la raíz del repo.
+# Qué necesita cada pieza del proyecto (detalle en data/README.md). Patrones glob relativos a la raíz del repo.
+# Cada elemento es un patrón o una tupla de patrones alternativos (basta con que exista uno).
+_PARQUET_03 = [f"data/processed/rmove/municipios_{n}.parquet"
+               for n in ("calendario", "info", "tipos_dia", "dias_caos", "control", "panel_viajes", "averias_linea")]
 REQUISITOS = {
     "Observatorio (src/dashboard-v2) - ver": [
         "data/processed/rmove/observatorio/observatorio.json",
@@ -41,8 +44,10 @@ REQUISITOS = {
     ],
     "Notebook 01 (calidad y preparación de datos)": [
         "data/raw/telefonica/*/movilidad_municipios_*_origen.csv",
+        "data/raw/telefonica/*/movilidad_mun_barrios_*_origen.csv",
+        "data/raw/telefonica/*/movilidad_barrios_*_origen.csv",
     ],
-    "Notebook 02 (mediana)": [
+    "Notebook 02 (exploración y mediana)": [
         "data/processed/telefonica/movilidad_municipios.parquet",
         "data/raw/rodalies/RMOVE_Incidencias_Barcelona_Jul2024_Ago2025_v07.xlsx",
     ],
@@ -51,31 +56,51 @@ REQUISITOS = {
         "data/raw/rodalies/Incidencias graves Rodalies*.xlsx",
         "data/raw/rodalies/incidencias_rodalies_2023_2025.csv",
         "data/processed/rmove/estaciones_rodalies_municipio.csv",
+        "data/processed/rmove/conectividad_municipios.parquet",
     ],
     "Notebook 04 (impacto por barrios)": [
-        "data/processed/telefonica/movilidad_municipios.parquet",
-        "data/processed/rmove/municipios_calendario.parquet",
-        "data/processed/rmove/municipios_tipos_dia.parquet",
-        "data/processed/rmove/municipios_info.parquet",
-        "data/processed/rmove/movilidad_barrio_a_municipio.parquet",
-        "data/processed/rmove/movilidad_municipio_a_barrio.parquet",
+        *_PARQUET_03,
+        "data/processed/rmove/municipios_volumen_control.parquet",
+        "data/processed/rmove/estaciones_rodalies_municipio.csv",
         "data/raw/rodalies/bcn_station_neighborhoods.json",
+        ("data/processed/rmove/movilidad_municipio_a_barrio.parquet",
+         "data/raw/telefonica/*/movilidad_mun_barrios_*_origen.csv"),
+        ("data/processed/rmove/movilidad_barrio_a_municipio.parquet",
+         "data/raw/telefonica/*/movilidad_mun_barrios_*_origen.csv"),
+    ],
+    "Notebook 05 (motorización y renta)": [
+        *_PARQUET_03,
+        "data/processed/rmove/conectividad_municipios.parquet",
+        "data/raw/socioeco/dgt_municipal_*.xlsx",
+        "data/raw/socioeco/padron_08.csv",
+        "data/raw/socioeco/adrh_renta_08.csv",
+        "data/raw/socioeco/adrh_demo_08.csv",
     ],
 }
+
+
+def faltan(pieza: str) -> list[str]:
+    """Patrones de REQUISITOS[pieza] que no se encuentran (las alternativas se muestran unidas con «o»)."""
+    out = []
+    for req in REQUISITOS[pieza]:
+        alternativas = req if isinstance(req, tuple) else (req,)
+        if not any(any(RAIZ.glob(p)) for p in alternativas):
+            out.append(" o ".join(alternativas))
+    return out
 
 
 def comprobar() -> int:
     print(f"Repositorio: {RAIZ}\n")
     faltan_total = 0
-    for pieza, patrones in REQUISITOS.items():
-        faltan = [p for p in patrones if not any(RAIZ.glob(p))]
-        estado = "OK      " if not faltan else "FALTAN  "
+    for pieza in REQUISITOS:
+        f = faltan(pieza)
+        estado = "OK      " if not f else "FALTAN  "
         print(f"[{estado}] {pieza}")
-        for p in faltan:
+        for p in f:
             print(f"            - {p}")
-        faltan_total += bool(faltan)
+        faltan_total += bool(f)
     if faltan_total:
-        print("\nPide el paquete de datos (datos_rmove_*.zip) y descomprímelo en la raíz del repo.")
+        print("\nCopia en data/ los datos de la carpeta compartida (ver data/README.md).")
     return 0
 
 

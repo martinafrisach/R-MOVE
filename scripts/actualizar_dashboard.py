@@ -1,7 +1,8 @@
 """Actualiza el Observatorio con los últimos resultados del análisis, de principio a fin.
 
 Hace, en orden:
-  1. Ejecuta los notebooks 03 (municipios), 04 (barrios) y 05 (vulnerabilidad) y los guarda ya ejecutados.
+  1. Comprueba que están los datos de cada notebook y lo ejecuta, guardándolo ya ejecutado. Por defecto: 03 (municipios),
+     04 (barrios) y 05 (vulnerabilidad); con --desde 01, también 01 (preparación de datos) y 02 (exploración).
   2. Comprueba que cada notebook ha regenerado sus ficheros exportados en esta ejecución.
   3. Genera data/processed/rmove/observatorio/observatorio.json (src/dashboard-v2/build_observatorio.py).
   4. Valida el dashboard (sintaxis del JS si hay Node y build_pages.py --check).
@@ -10,7 +11,8 @@ Hace, en orden:
 No hace commit, push ni despliegue: revisa el dashboard en local y publícalo tú.
 
 Uso (desde la raíz del repositorio, con el entorno del proyecto activado):
-    python scripts/actualizar_dashboard.py                 # todo
+    python scripts/actualizar_dashboard.py --desde 01      # todo el análisis, de principio a fin
+    python scripts/actualizar_dashboard.py                 # notebooks 03, 04 y 05 (los que alimentan el dashboard)
     python scripts/actualizar_dashboard.py --desde 04      # a partir del notebook 04 (el 03 ya está al día)
     python scripts/actualizar_dashboard.py --solo-dashboard  # sin ejecutar notebooks: solo pasos 3–5
 Después, para verlo:  python -m http.server 8000   →   http://localhost:8000/src/dashboard-v2/
@@ -33,8 +35,14 @@ RM = RAIZ / "data" / "processed" / "rmove"
 WEB = RAIZ / "src" / "dashboard-v2"
 OBS = RM / "observatorio" / "observatorio.json"
 
+sys.path.insert(0, str(RAIZ / "scripts"))
+from datos import REQUISITOS, faltan  # noqa: E402  (qué datos necesita cada notebook)
+
 # Notebooks en orden de dependencia y lo que debe regenerar cada uno.
+# El 01 solo escribe el parquet de movilidad si no existe, y el 02 no exporta nada.
 PASOS = [
+    ("01", NB / "01_calidad_y_preparacion_datos.ipynb", []),
+    ("02", NB / "02_exploracion_y_referencia_mediana.ipynb", []),
     ("03", NB / "03_impacto_municipios.ipynb", [
         RM / "municipios_calendario.parquet", RM / "municipios_info.parquet", RM / "municipios_dias_caos.parquet",
         RM / "municipios_averias_linea.parquet", RM / "municipios_tipos_dia.parquet", RM / "municipios_panel_viajes.parquet",
@@ -43,6 +51,9 @@ PASOS = [
     ("05", NB / "05_vulnerabilidad_motorizacion_renta.ipynb", [RM / "observatorio" / "vulnerabilidad.json",
                                      RM / "observatorio" / "vulnerabilidad_resumen.json"]),
 ]
+
+
+KERNELSPEC = {"display_name": "Python 3", "language": "python", "name": "python3"}
 
 
 def titulo(txt):
@@ -60,7 +71,14 @@ def ejecutar_notebook(clave, ruta, timeout):
     shutil.copy2(ruta, copia)
 
     nb = nbformat.read(ruta, as_version=4)
-    cliente = NotebookClient(nb, timeout=timeout, kernel_name="python3",
+    # El kernel es el mismo Python que ejecuta este script (el del entorno del proyecto), aunque el equipo
+    # tenga otros kernels «python3» instalados.
+    from jupyter_client.kernelspec import KernelSpec
+    from jupyter_client.manager import KernelManager
+    km = KernelManager(kernel_name="python3")
+    km._kernel_spec = KernelSpec(argv=[sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+                                 display_name="Python (R-MOVE)", language="python")
+    cliente = NotebookClient(nb, km=km, timeout=timeout, kernel_name="python3",
                              resources={"metadata": {"path": str(ruta.parent)}})
     t0 = time.time()
     try:
@@ -73,6 +91,7 @@ def ejecutar_notebook(clave, ruta, timeout):
               f" la versión anterior está en {copia.relative_to(RAIZ)}.\n")
         print(str(e).strip()[-2500:])
         sys.exit(1)
+    nb.metadata["kernelspec"] = KERNELSPEC        # nombre genérico, no el del entorno de quien lo ejecuta
     nbformat.write(nb, ruta)
     print(f"✓ Notebook {clave} ejecutado en {time.time() - t0:,.0f} s y guardado", flush=True)
 
@@ -137,7 +156,8 @@ def resumen(antes):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--desde", choices=[c for c, _, _ in PASOS], help="empezar por este notebook")
+    p.add_argument("--desde", choices=[c for c, _, _ in PASOS], default="03",
+                   help="empezar por este notebook (por defecto 03; 01 = todo el análisis)")
     p.add_argument("--solo-dashboard", action="store_true", help="no ejecutar notebooks")
     p.add_argument("--timeout", type=int, default=3600, help="segundos máximos por celda (por defecto 3600)")
     a = p.parse_args()
@@ -152,8 +172,19 @@ def main():
 
     if not a.solo_dashboard:
         claves = [c for c, _, _ in PASOS]
-        for clave, ruta, ficheros in PASOS[claves.index(a.desde) if a.desde else 0:]:
+        for clave, ruta, ficheros in PASOS[claves.index(a.desde):]:
             titulo(f"Notebook {clave} · {ruta.name}")
+            pieza = next(k for k in REQUISITOS if k.startswith(f"Notebook {clave} "))
+            falta = faltan(pieza)
+            if falta and clave == "01" and (RAIZ / "data/processed/telefonica/movilidad_municipios.parquet").exists():
+                print("· No están los CSV originales de Telefónica, pero sí movilidad_municipios.parquet:"
+                      " se salta el 01 (calidad de los datos) y se sigue con el parquet.")
+                continue
+            if falta:
+                print("✗ Faltan datos para este notebook (ver data/README.md):")
+                for f in falta:
+                    print(f"   - {f}")
+                sys.exit(1)
             t0 = time.time()
             ejecutar_notebook(clave, ruta, a.timeout)
             comprobar_exportaciones(clave, ficheros, t0)

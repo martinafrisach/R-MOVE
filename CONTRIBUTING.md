@@ -15,30 +15,22 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
-python -m ipykernel install --user --name rmove --display-name "R-MOVE"
 ```
 
-En Jupyter o VS Code, elegid el kernel **R-MOVE**. Recomendamos Python 3.12, la misma versión que usa GitHub.
+Hace falta Python 3.12 o superior. Abrid los notebooks con `jupyter lab` desde el entorno activado o, en VS Code, con el intérprete de `.venv`. Para ejecutarlos todos de una vez: `python scripts/actualizar_dashboard.py --desde 01`.
 
 ## 2. Datos (no están en Git)
 
-Los datos pesan unos 17 GB y algunos son de acceso restringido (Telefónica y la solicitud de información pública de Rodalies), así que **no se suben a GitHub**. En el repo solo están los resultados ligeros que lee el Observatorio.
+Los datos pesan unos 17 GB y los de movilidad son de Telefónica y confidenciales, así que **no se suben a GitHub**. En el repo solo están los resultados ligeros que lee el Observatorio.
 
-1. Descargad `datos_rmove_AAAAMMDD.zip` de la carpeta compartida del equipo.
-2. Descomprimidlo **en la raíz del repo**. Así se rellena la carpeta `data/` (`data/processed/...` y `data/raw/...`).
-3. Comprobad qué podéis ejecutar:
+1. Descargad los datos de la carpeta compartida de Google Drive y ponedlos en la carpeta `data/` del repo con las mismas rutas. La lista completa de ficheros y dónde va cada uno está en [`data/README.md`](data/README.md).
+2. Comprobad qué podéis ejecutar:
 
    ```bash
    python scripts/datos.py comprobar
    ```
 
-El paquete no incluye los CSV brutos de Telefónica (`data/raw/telefonica`, 16 GB). Solo hacen falta para los notebooks 01 y 04; los demás usan `movilidad_municipios.parquet` (lo genera el notebook 01), que sí va en el paquete. Si alguien los necesita, pedídselos a Martina.
-
-Para quien tenga los datos y quiera regenerar el paquete:
-
-```bash
-python scripts/datos.py empaquetar          # sin los CSV brutos de Telefónica
-```
+Los CSV originales de Telefónica (`data/raw/telefonica`, 16 GB) solo hacen falta para el notebook 01, y para el 04 si no están sus parquet. Los demás usan `movilidad_municipios.parquet`, que genera el 01.
 
 ## 3. Qué hay en el repo
 
@@ -103,10 +95,8 @@ Git no sabe mezclar dos versiones de un mismo `.ipynb`. Si dos personas lo edita
 
 ### Si cambias resultados que lee el Observatorio
 
-1. Ejecutad el notebook 03 entero (la última celda, B.8, exporta `dashboard_resultados.json`).
-2. Regenerad el Observatorio: `python src/dashboard-v2/build_observatorio.py`.
-3. Comprobad antes del push: `node --check src/dashboard-v2/observatorio.js` y `python src/dashboard-v2/build_pages.py --check`.
-4. Subid `dashboard_resultados.json` y `observatorio/observatorio.json` en el mismo commit.
+1. Ejecutad `python scripts/actualizar_dashboard.py`: ejecuta los notebooks 03, 04 y 05, regenera `observatorio.json` y lo valida (lo mismo que comprueba GitHub).
+2. Subid en el mismo commit los notebooks y los JSON que han cambiado (`resultados/` y `observatorio/`).
 
 Si falta algún fichero o algún JSON no es válido, la comprobación de GitHub falla y no se despliega.
 
