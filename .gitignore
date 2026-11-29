@@ -76,3 +76,6 @@ desktop.ini
 /outputs/tables/**
 !/outputs/tables/**/
 !/outputs/tables/**/.gitkeep
+
+# Configuración local de Claude Code
+.claude/
