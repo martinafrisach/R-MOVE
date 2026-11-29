@@ -1,4 +1,4 @@
-"""Genera el JSON del observatorio R-MOVE (dashboard v2).
+"""Genera el JSON del observatorio R-MOVE (dashboard).
 
 Lee los ficheros que ya exporta el análisis (no recalcula ningún modelo):
   - data/processed/rmove/resultados/dashboard_resultados.json  (notebook 03: resultados del clustering por municipios)

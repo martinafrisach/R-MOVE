@@ -1,4 +1,4 @@
-# Observatorio R-MOVE (dashboard v2)
+# Observatorio R-MOVE (dashboard)
 
 **Dashboard del proyecto**, publicado en GitHub Pages.
 Todas las cifras salen del **clustering** del notebook 03 (la regresión se usa como comprobación) y del notebook 04 (análisis por barrios).

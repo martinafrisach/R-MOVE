@@ -1,4 +1,4 @@
-/* Observatorio R-MOVE · dashboard v2
+/* Observatorio R-MOVE · dashboard
  * Tres modos: relato (scrollytelling), planificador (escenarios «¿Y si…?» + ficha de cada municipio) y laboratorio.
  * Solo lee data/processed/rmove/observatorio/observatorio.json (generado por build_observatorio.py a partir de
  * los resultados del clustering del notebook 03) y la red de Rodalies. No recalcula modelos: consulta coeficientes ya estimados.
@@ -616,6 +616,7 @@
     descarga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>',
     enlace: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0zM8.5 19.5a3.5 3.5 0 0 1-2.5-6L8.2 11.3l1.4 1.4-2.2 2.2a1.5 1.5 0 0 0 2.1 2.1l2.2-2.2 1.4 1.4-2.2 2.2a3.5 3.5 0 0 1-2.4 1zm7.3-6.8-1.4-1.4 2.2-2.2a1.5 1.5 0 0 0-2.1-2.1l-2.2 2.2-1.4-1.4 2.2-2.2a3.5 3.5 0 0 1 4.9 4.9z"/></svg>',
     aviso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 18H2zm-1 7v5h2V9zm0 7v2h2v-2z"/></svg>',
+    casa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>',
   };
   const CORTO_TIPO = { averia: 'Avería', huelga: 'Huelga', anunciada: 'Anunciada' };
   const colorLinea = (l) => { const f = RAIL && RAIL.features.find((x) => x.properties.id === l && x.geometry.type === 'LineString'); return f ? f.properties.color : css('--ink-2'); };
@@ -1658,7 +1659,6 @@
     // Tablero de la cabecera (estilo panel de salidas): cifras del propio análisis
     const periodo = `${D.periodo.inicio.slice(0, 4)}–${D.periodo.fin.slice(0, 4)}`;
     $('tablero').innerHTML = [['Municipios', D.municipios.length], ['Datos', periodo]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-    $('foot').textContent = `${D.fuente} · ${fecha(D.periodo.inicio)} – ${fecha(D.periodo.fin)}. Observatorio R-MOVE v2 · Team 202_E.`;
     cargarBase().then((b) => { b.features.forEach((f) => COMARCA.set(f.properties.codigo, f.properties.comarca)); }).catch(() => {});
     // Cambio de sección con fundido cruzado (View Transitions) donde el navegador lo permite
     addEventListener('hashchange', () => {
