@@ -2,7 +2,7 @@
 
 > **Los datos de movilidad son propiedad de Telefónica Tech** (Mobile Data Challenge 2026) y **no se distribuyen en este repositorio** por confidencialidad. Tampoco se suben sus derivados en parquet.
 >
-> Todos los datos que usa el proyecto y que no están en Git se comparten en una **carpeta de Google Drive de acceso restringido**. Para pedir acceso, contactad con el equipo (ver [README principal](../README.md)).
+> Todos los datos que usa el proyecto y que no están en Git se comparten en una **[carpeta de Google Drive de acceso restringido](https://drive.google.com/drive/folders/11yZ-7nVN6X3M1jrC575gSMeeTqP1MWx-?usp=sharing)**. Abre el enlace y pulsa **«Solicitar acceso»**: el equipo aprueba cada solicitud. Contacto: ver el [README principal](../README.md#equipo-y-contacto).
 
 En Git solo están los resultados agregados que lee el Observatorio (`processed/rmove/resultados/`, `processed/rmove/observatorio/`) y la conectividad en transporte público (`processed/rmove/conectividad_municipios.parquet`, calculada a partir de GTFS).
 

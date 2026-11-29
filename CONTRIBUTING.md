@@ -23,7 +23,7 @@ Hace falta Python 3.12 o superior. Abrid los notebooks con `jupyter lab` desde e
 
 Los datos pesan unos 17 GB y los de movilidad son de Telefónica y confidenciales, así que **no se suben a GitHub**. En el repo solo están los resultados ligeros que lee el Observatorio.
 
-1. Descargad los datos de la carpeta compartida de Google Drive y ponedlos en la carpeta `data/` del repo con las mismas rutas. La lista completa de ficheros y dónde va cada uno está en [`data/README.md`](data/README.md).
+1. Descargad los datos de la [carpeta compartida de Google Drive](https://drive.google.com/drive/folders/11yZ-7nVN6X3M1jrC575gSMeeTqP1MWx-?usp=sharing) y ponedlos en la carpeta `data/` del repo con las mismas rutas. La lista completa de ficheros y dónde va cada uno está en [`data/README.md`](data/README.md).
 2. Comprobad qué podéis ejecutar:
 
    ```bash

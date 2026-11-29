@@ -31,7 +31,7 @@ No tiene cifras escritas a mano: todo sale de los resultados que exportan los no
 
 ## Datos
 
-> **Los datos de movilidad son propiedad de Telefónica Tech y no se incluyen en este repositorio por confidencialidad.** Tampoco se incluyen sus derivados en parquet. Se comparten aparte, en una carpeta de acceso restringido. En el repositorio solo están los resultados agregados que muestra el Observatorio.
+> **Los datos de movilidad son propiedad de Telefónica Tech y no se incluyen en este repositorio por confidencialidad.** Tampoco se incluyen sus derivados en parquet. Se comparten aparte, en una [carpeta de Google Drive de acceso restringido](https://drive.google.com/drive/folders/11yZ-7nVN6X3M1jrC575gSMeeTqP1MWx-?usp=sharing): hay que solicitar acceso y el equipo aprueba cada solicitud. En el repositorio solo están los resultados agregados que muestra el Observatorio.
 
 | Fuente | Uso | Origen |
 |---|---|---|
@@ -98,7 +98,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-**2. Colocar los datos.** Copia la carpeta `data` compartida en la raíz del repo, con las mismas rutas. La lista de ficheros está en [`data/README.md`](data/README.md). Después, comprueba que no falta nada:
+**2. Colocar los datos.** Solicita acceso a la [carpeta `data` de Google Drive](https://drive.google.com/drive/folders/11yZ-7nVN6X3M1jrC575gSMeeTqP1MWx-?usp=sharing), descárgala y cópiala en la raíz del repo, con las mismas rutas. La lista de ficheros está en [`data/README.md`](data/README.md). Después, comprueba que no falta nada:
 
 ```bash
 python scripts/datos.py comprobar
