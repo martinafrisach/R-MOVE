@@ -55,7 +55,7 @@ Viajes perdidos = viajes de un día normal × coeficiente del escenario (totales
 
 Duración > 1 día: no observado. Se da un rango entre «solo el primer día» y «N × primer día».
 
-## Pendiente (se activa solo al añadir los datos)
+## Trabajo futuro
 
 - **Índice de vulnerabilidad combinado** (dependencia, alternativa, motorización y renta): el rango actual sigue siendo el efecto medio en los días de caos.
 - **Vida media de una disrupción** (Montcada 2024, Gavà 2023): ahora se muestra la evidencia cualitativa.

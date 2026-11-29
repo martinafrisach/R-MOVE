@@ -46,7 +46,7 @@ python scripts/datos.py empaquetar          # sin los CSV brutos de Telefónica
 |---|---|
 | `notebooks/` | Análisis: 01 calidad y preparación de los datos, 02 exploración y referencia de la mediana, **03** análisis por municipios (clustering; la regresión como comprobación), 04 análisis por barrios, 05 vulnerabilidad (motorización y renta) |
 | `src/analysis/` | Funciones de apoyo del notebook 02 (catálogo de incidencias y mediana), con test |
-| `src/dashboard-v2/` | **Observatorio**, el dashboard del proyecto (relato, ¿Y si…?, Mi municipio, Laboratorio). Se publica en GitHub Pages |
+| `src/dashboard-v2/` | **Observatorio**, el dashboard del proyecto (Relato, Planificador y Laboratorio). Se publica en GitHub Pages |
 | `data/processed/rmove/` | Exportaciones de los notebooks. En Git solo van los JSON y parquet que usa el Observatorio |
 
 ## 4. Ver el Observatorio en local
