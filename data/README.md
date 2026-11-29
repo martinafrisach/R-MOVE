@@ -111,12 +111,22 @@ Los de la lista del apartado 1 están en el Drive. `estaciones_renfe_actual.csv`
 | `raw/rodalies/Incidencias graves Rodalies 2023–2025.xlsx` | Ranking de las incidencias más graves, para elegir los días de caos (notebook 03) | Elaborado por el equipo a partir de noticias de prensa |
 | `raw/rodalies/incidencias_rodalies_2023_2025.csv` | Registro oficial de incidencias, para excluir días de la referencia (notebook 03) | Generalitat de Catalunya, por solicitud de información pública |
 | `raw/rodalies/RMOVE_Incidencias_Barcelona_Jul2024_Ago2025_v07.xlsx` | Catálogo de incidencias del notebook 02 | Elaborado por el equipo R-MOVE |
-| `raw/rodalies/estaciones_renfe_actual.csv`, `renfe_cercanias_actual.zip` | Estaciones y GTFS de Rodalies | Renfe (TODO: confirmar enlace) |
-| `raw/rodalies/bcn_station_neighborhoods.json` | Barrios de Barcelona con estación | TODO: confirmar origen |
-| `raw/gtfs/*.zip` | GTFS de Rodalies, FGC, AMB y bus interurbano | Operadores de cada red (TODO: confirmar enlaces) |
+| `raw/rodalies/estaciones_renfe_actual.csv` | Listado de estaciones de Renfe | Renfe, datos abiertos: [estaciones-listado-completo](https://data.renfe.com/dataset/estaciones-listado-completo) (`estaciones.csv`) |
+| `raw/rodalies/renfe_cercanias_actual.zip` | GTFS de Cercanías / Rodalies | Renfe, datos abiertos: [horarios-cercanias](https://data.renfe.com/dataset/horarios-cercanias) (`fomento_transit.zip`) |
+| `raw/rodalies/bcn_station_neighborhoods.json` | Barrio de Barcelona de cada estación | Elaborado por el equipo consultando la [API del Geoportal de Barcelona](https://geoportal.barcelona.cat/geoBCN/doc/rest/API.aspx) (Ajuntament de Barcelona), 12/11/2026. El fichero guarda cada consulta |
+| `raw/gtfs/*.zip` | GTFS de Rodalies, FGC, AMB y bus interurbano | Archivo de versiones de [Transitland](https://www.transit.land/). El nombre de cada fichero lleva el inicio del SHA-1 de su versión (ver la tabla siguiente) |
 | `raw/limites/municipis_icgc.geojson` | Límites municipales | Institut Cartogràfic i Geològic de Catalunya |
 | `raw/socioeco/dgt_municipal_AAAA.xlsx` | Turismos y conductores por municipio, 2023–2025 | DGT |
 | `raw/socioeco/padron_08.csv`, `adrh_demo_08.csv`, `adrh_renta_08.csv` | Población, hogares y renta por municipio | INE (Padrón y Atlas de Distribución de Renta de los Hogares) |
 | `processed/rmove/meteo_2023-01-01_2025-08-31.parquet` | Lluvia y rachas de viento diarias por municipio | [Open-Meteo](https://open-meteo.com/) (archivo histórico). Si no está, el notebook 03 lo descarga |
+
+Versiones GTFS usadas (día de referencia del horario: 18/03/2025):
+
+| Fichero | Red | Feed de Transitland | Versión publicada | Servicio |
+|---|---|---|---|---|
+| `rodalies_192f32bf.zip` | Rodalies (Renfe Cercanías) | `f-cercanías~renfe` | 18/03/2025 | 17/03/2025 – 16/04/2025 |
+| `fgc_9889855e.zip` | FGC | `f-fgc~cat` | 07/03/2025 | 01/01/2023 – 31/12/2025 |
+| `amb_4b14ac0d.zip` | Autobuses del AMB | `f-sp3e-authosa~mohnsl~oliverassl~rosanbussl~solerisauret~sgmt~tc` | 16/03/2025 | 16/03/2025 – 21/03/2025 |
+| `bus_interurbano_0fe0793a.zip` | Bus interurbano (Generalitat) | `f-autobús~interurbano~de~cataluña` | 16/03/2025 | 01/01/2025 – 30/04/2025 |
 
 Los demás parquet de `processed/rmove/` (`municipios_calendario`, `municipios_info`, `municipios_tipos_dia`, `municipios_dias_caos`, `municipios_control`, `municipios_averias_linea`) los genera el notebook 03 y los leen el 04 y el 05.

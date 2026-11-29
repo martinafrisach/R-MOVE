@@ -39,7 +39,7 @@ No tiene cifras escritas a mano: todo sale de los resultados que exportan los no
 | Registro oficial de incidencias | Excluir de la referencia los días con incidencias | Generalitat de Catalunya, por solicitud de información pública |
 | Ranking de incidencias graves | Elegir los días de caos | Elaborado por el equipo a partir de noticias de prensa |
 | Catálogo de incidencias R-MOVE | Primera aproximación (notebook 02) | Elaborado por el equipo |
-| GTFS de Rodalies, FGC, AMB y bus interurbano | Alternativa en transporte público de cada municipio | Operadores de transporte |
+| GTFS de Rodalies, FGC, AMB y bus interurbano | Alternativa en transporte público de cada municipio | Operadores de cada red, descargados del archivo de Transitland (versiones de marzo de 2025) |
 | Límites municipales | Mapas | Institut Cartogràfic i Geològic de Catalunya (ICGC) |
 | Parque de vehículos, Padrón y renta | Motorización y renta por municipio | DGT e INE |
 | Meteorología | Descartar días de lluvia | Open-Meteo |
