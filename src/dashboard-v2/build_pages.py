@@ -61,7 +61,8 @@ def validar() -> list[Path]:
     obs = DATOS / "observatorio.json"
     if obs.exists():
         d = json.loads(obs.read_text(encoding="utf-8"))
-        for clave in ("tipos", "municipios", "incidencias", "grupos", "distancia", "alternativa", "evento", "placebo", "barrios"):
+        for clave in ("tipos", "municipios", "incidencias", "grupos", "distancia", "alternativa", "evento", "placebo", "barrios",
+                      "comparacion_metodos", "muestra"):
             if clave not in d:
                 errores.append(f"observatorio.json no tiene '{clave}'")
     # Las referencias locales del HTML y del JS deben existir
