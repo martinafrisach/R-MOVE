@@ -214,6 +214,8 @@ def main():
         "placebo": res["placebo"],
         "barrios": casos_barrios,
         "perdidos_media": res["perdidos_media"],
+        "comparacion_metodos": res["comparacion_metodos"],
+        "muestra": res["muestra"],
         "alternativa": alternativa,
         "duracion": duracion,
         "metodo": res["metodo"] | ({"barrios": "Por barrios (notebook 04): " + res_barrios["metodo"] + "."}

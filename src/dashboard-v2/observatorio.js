@@ -1295,6 +1295,10 @@
     el.innerHTML = s + '</svg>';
   }
 
+  // Comparación de los dos métodos (notebook 03, B.6), en Validaciones y en Método
+  const filasMetodos = () => D.comparacion_metodos.map((c) =>
+    `<tr><td>${esc(c.caso)}</td><td class="num">${pct(c.principal.efecto_pct)}</td><td class="num">${pct(c.regresion.efecto_pct)}</td></tr>`).join('');
+
   let valListo = false;
   function pintarValidacion() {
     if (valListo) return; valListo = true;
@@ -1330,10 +1334,7 @@
           texto: 'Diferencias en diferencias con efectos fijos de municipio y fecha. Misma dirección y significación en todos los casos; detalle en Método y límites.',
           cap: 'Efecto estimado con cada método',
           fig: `<table class="tbl compact lsec-tab"><thead><tr><th>Caso</th><th class="num">Principal</th><th class="num">Regresión</th></tr></thead><tbody>
-            <tr><td>Media de los días de caos · dependientes</td><td class="num">−6,2 %</td><td class="num">−6,8 %</td></tr>
-            <tr><td>Huelga 17/03/2025 · dependientes</td><td class="num">−8,9 %</td><td class="num">−10,7 %</td></tr>
-            <tr><td>Avería 13/05/2024 · dependientes</td><td class="num">−10,3 %</td><td class="num">−8,5 %</td></tr>
-            <tr><td>Avería 13/05/2024 · dependientes R1</td><td class="num">−13,5 %</td><td class="num">−17,2 %</td></tr></tbody></table>` })}
+            ${filasMetodos()}</tbody></table>` })}
       </div>`;
     enjambre($('vl-enjambre'), v, real);
     histogram($('lab-placebo'), v, real, { height: altoLab() });
@@ -1478,11 +1479,11 @@
       ${sec('datos', 1, 'Datos y muestra', `
         <p>${v('V')}<sub>${v('m')},${v('t')}</sub> = viajes del municipio ${v('m')} a Barcelona el día ${v('t')} (Telefónica, segmentos Regional y Residente, cualquier modo), ${fecha(D.periodo.inicio)} – ${fecha(D.periodo.fin)}. Para un grupo ${v('G')} de municipios, ${v('V')}<sub>${v('G')},${v('t')}</sub> = Σ<sub>${v('m')}∈${v('G')}</sub> ${v('V')}<sub>${v('m')},${v('t')}</sub>.</p>
         <table class="tbl compact mtab"><thead><tr><th>Grupo</th><th>Definición</th><th class="num">Municipios</th></tr></thead><tbody>
-          <tr><td>Dependientes</td><td>Rodalies, sin metro ni FGC, ≥ 20 km</td><td class="num">35</td></tr>
-          <tr><td>Cercanos</td><td>Rodalies, sin metro ni FGC, &lt; 20 km</td><td class="num">16</td></tr>
-          <tr><td>Con metro/FGC</td><td>Rodalies y alternativa ferroviaria</td><td class="num">11</td></tr>
-          <tr><td><b>Control ${v('C')}</b></td><td>Sin estación de Rodalies</td><td class="num">71</td></tr></tbody></table>
-        <p class="small">Solo municipios con ≥ 200 viajes/día. <b>Días limpios ${v('L')}</b>: 273 laborables (119 en 2023, 97 en 2024, 57 en 2025) sin festivos, puentes, verano, eventos, mal tiempo (lluvia ≥ 2 mm, ≥ 0,5 mm entre 6 y 10 h o rachas ≥ 60 km/h), incidencias del registro oficial de Rodalies (más los cortes largos completos) ni los 5 días con errores en los datos. <b>Días de caos</b>: ${D.incidencias.map((i) => fecha(i.fecha)).join(', ')} (el 19/03/2025 se descarta por lluvia).</p>
+          <tr><td>Dependientes</td><td>Rodalies, sin metro ni FGC, ≥ ${D.muestra.dist_min_km} km</td><td class="num">${D.muestra.municipios.dependientes}</td></tr>
+          <tr><td>Cercanos</td><td>Rodalies, sin metro ni FGC, &lt; ${D.muestra.dist_min_km} km</td><td class="num">${D.muestra.municipios.cercanos}</td></tr>
+          <tr><td>Con metro/FGC</td><td>Rodalies y alternativa ferroviaria</td><td class="num">${D.muestra.municipios.metro_fgc}</td></tr>
+          <tr><td><b>Control ${v('C')}</b></td><td>Sin estación de Rodalies</td><td class="num">${D.muestra.municipios.control}</td></tr></tbody></table>
+        <p class="small">Solo municipios con ≥ ${nf(D.muestra.min_viajes)} viajes/día. <b>Días limpios ${v('L')}</b>: ${nf(D.muestra.dias_limpios)} laborables (${Object.entries(D.muestra.dias_limpios_por_anio).map(([y, n]) => `${n} en ${y}`).join(', ').replace(/, ([^,]*)$/, ' y $1')}) sin festivos, puentes, verano, eventos, mal tiempo (lluvia ≥ 2 mm, ≥ 0,5 mm entre 6 y 10 h o rachas ≥ 60 km/h), incidencias del registro oficial de Rodalies (más los cortes largos completos) ni los 5 días con errores en los datos. <b>Días de caos</b>: ${D.incidencias.map((i) => fecha(i.fecha)).join(', ')} (el 19/03/2025 se descarta por lluvia).</p>
         ${porque(`el control no tiene estación, así que <b>ninguna incidencia de Rodalies le afecta</b>: todo lo que cambia en él un día de caos es choque común. Los días limpios aíslan la variación normal: cualquier otro choque (lluvia, festivo, otra avería) contaminaría la referencia.`)}`)}
 
       ${sec('referencia', 2, 'Qué es un día normal: tipos de día', `
@@ -1498,7 +1499,7 @@
         ${porque(`supongamos ln ${v('V')}<sub>${v('G')},${v('t')}</sub> = ${v('a')}<sub>${v('G')}</sub> + ${v('λ')}<sub>${v('t')}</sub> + ${v('τ')}·caos<sub>${v('t')}</sub> + ${v('u')}<sub>${v('G')},${v('t')}</sub> y ln ${v('V')}<sub>${v('C')},${v('t')}</sub> = ${v('a')}<sub>${v('C')}</sub> + ${v('λ')}<sub>${v('t')}</sub> + ${v('u')}<sub>${v('C')},${v('t')}</sub>. Dividir por la mediana elimina el nivel ${v('a')}; restar el control elimina el choque común ${v('λ')}<sub>${v('t')}</sub>. Queda ${v('ê')} = ${v('τ')} + ruido. Esto exige <b>tendencias paralelas</b>: sin incidencia, grupo y control se moverían igual. Se comprueba: los 5 días laborables anteriores al caos dan entre ${pct(preMin)} y ${pct(preMax)}, ninguno significativo. Trabajar en logaritmos hace el efecto multiplicativo (comparable entre municipios de distinto tamaño), y sumar volúmenes da el efecto sobre el viajero medio.`)}`)}
 
       ${sec('inferencia', 4, 'Incertidumbre: placebos (prueba de permutación)', `
-        <p>No se supone ninguna distribución del error: se <b>mide</b>. Cada día limpio ${v('d')} se trata como un falso día de caos, con el clustering reentrenado sin ${v('d')}, y se calcula ${v('ê')}*(${v('d')}). Son ${v('N')} = 272 realizaciones del estimador cuando el efecto real es 0.</p>
+        <p>No se supone ninguna distribución del error: se <b>mide</b>. Cada día limpio ${v('d')} se trata como un falso día de caos, con el clustering reentrenado sin ${v('d')}, y se calcula ${v('ê')}*(${v('d')}). Son ${v('N')} = ${D.muestra.placebos} realizaciones del estimador cuando el efecto real es 0.</p>
         <div class="eq">${v('p')} = ${fr(`1 + #{ ${v('ê')}* ≤ ${v('ê')} }`, `${v('N')} + 1`)} &nbsp;&nbsp;&nbsp;&nbsp; IC<sub>95</sub> = [ ${v('ê')} − ${v('q')}<sub>0,975</sub>(${v('ê')}*) ,&nbsp; ${v('ê')} − ${v('q')}<sub>0,025</sub>(${v('ê')}*) ]</div>
         <p class="small">Con ${v('n')} días de caos, ${v('ê')}* es la media de ${v('n')} placebos al azar (20.000 réplicas). Por municipio la prueba es bilateral: ${v('p')} = min(1, 2·min(${v('p')}<sub>↓</sub>, ${v('p')}<sub>↑</sub>)).</p>
         ${porque(`si la incidencia no tuviera efecto, el día de caos sería <b>intercambiable</b> con cualquier día limpio. Entonces su rango entre los placebos es uniforme y el «+1» hace la prueba <b>exacta</b>: P(${v('p')} ≤ α) ≤ α con cualquier tamaño de muestra, sin suponer normalidad ni independencia entre municipios (los placebos conservan la correlación real). Reentrenar sin ${v('d')} evita que un placebo esté en su propia referencia, lo que subestimaría el ruido. El intervalo invierte la prueba: son los efectos que no se rechazarían al 5 %.`)}
@@ -1508,10 +1509,7 @@
         <div class="eq">ln ${v('V')}<sub>${v('m')},${v('t')}</sub> = ${v('α')}<sub>${v('m')},dow(${v('t')})</sub> + ${v('δ')}<sub>${v('t')}</sub> + ${v('β')} · tratado<sub>${v('m')},${v('t')}</sub> + ${v('ε')}<sub>${v('m')},${v('t')}</sub></div>
         <p class="small">${v('α')}: nivel de cada municipio cada día de la semana. ${v('δ')}<sub>${v('t')}</sub>: efecto fijo de fecha (choque común). tratado = 1 si ${v('m')} es del grupo y ${v('t')} es día de caos. Efecto = 100·(e<sup>${v('β')}</sup> − 1). Errores agrupados por municipio.</p>
         <table class="tbl compact mtab"><thead><tr><th>Caso</th><th class="num">Placebos (principal)</th><th class="num">Regresión</th></tr></thead><tbody>
-          <tr><td>Media de los días de caos · dependientes</td><td class="num">−6,2 %</td><td class="num">−6,8 %</td></tr>
-          <tr><td>Huelga 17/03/2025 · dependientes</td><td class="num">−8,9 %</td><td class="num">−10,7 %</td></tr>
-          <tr><td>Avería 13/05/2024 · dependientes</td><td class="num">−10,3 %</td><td class="num">−8,5 %</td></tr>
-          <tr><td>Avería 13/05/2024 · dependientes R1</td><td class="num">−13,5 %</td><td class="num">−17,2 %</td></tr></tbody></table>
+          ${filasMetodos()}</tbody></table>
         ${porque(`es un método independiente (modelo paramétrico, mismo peso para cada municipio, todos los días limpios del periodo) y da la <b>misma dirección y significación</b>. Si el resultado fuera un artefacto de los tipos de día o de las medianas, no se reproduciría. Las diferencias de tamaño se explican porque el método principal pondera por volumen.`)}`)}
 
       ${sec('viajes', 6, 'De porcentaje a viajes, y el simulador', `

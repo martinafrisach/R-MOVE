@@ -6367,6 +6367,81 @@
    -0.97
   ]
  },
+ "comparacion_metodos": [
+  {
+   "caso": "Media de los días de caos · dependientes",
+   "municipios": 35,
+   "principal": {
+    "efecto_pct": -6.2,
+    "p_valor": 0.0
+   },
+   "regresion": {
+    "efecto_pct": -6.8,
+    "ic_inf": -10.2,
+    "ic_sup": -3.3,
+    "p_valor": 0.0
+   }
+  },
+  {
+   "caso": "Huelga 17/03/2025 · dependientes",
+   "municipios": 35,
+   "principal": {
+    "efecto_pct": -8.9,
+    "p_valor": 0.011
+   },
+   "regresion": {
+    "efecto_pct": -10.7,
+    "ic_inf": -15.5,
+    "ic_sup": -5.6,
+    "p_valor": 0.0
+   }
+  },
+  {
+   "caso": "Avería 13/05/2024 · dependientes",
+   "municipios": 35,
+   "principal": {
+    "efecto_pct": -10.3,
+    "p_valor": 0.007
+   },
+   "regresion": {
+    "efecto_pct": -8.5,
+    "ic_inf": -13.7,
+    "ic_sup": -3.1,
+    "p_valor": 0.003
+   }
+  },
+  {
+   "caso": "Avería 13/05/2024 · dependientes R1",
+   "municipios": 12,
+   "principal": {
+    "efecto_pct": -13.5,
+    "p_valor": 0.011
+   },
+   "regresion": {
+    "efecto_pct": -17.2,
+    "ic_inf": -23.5,
+    "ic_sup": -10.4,
+    "p_valor": 0.0
+   }
+  }
+ ],
+ "muestra": {
+  "municipios": {
+   "dependientes": 35,
+   "cercanos": 16,
+   "metro_fgc": 11,
+   "control": 71
+  },
+  "dias_limpios": 273,
+  "dias_limpios_por_anio": {
+   "2023": 119,
+   "2024": 97,
+   "2025": 57
+  },
+  "placebos": 272,
+  "min_viajes": 200,
+  "dist_min_km": 20
+ },
  "perdidos_media": {
   "viajes_perdidos": 4364.0,
   "viajes_dia_normal": 71732.0
