@@ -23,11 +23,13 @@ Periodo analizado: enero de 2023 – agosto de 2025. Todas las cifras son agrega
 
 Una web estática con tres modos:
 
-- **Relato:** recorrido guiado sobre el mapa de municipios. Va de un día normal a los días de caos, las averías de una línea, cuánto dura el efecto y quién lo sufre.
-- **Planificador:** simulador de incidencias. Se elige el tipo (avería sin aviso, huelga general o huelga anunciada), la línea, la duración y, si se quiere, un municipio. Muestra los viajes perdidos, los municipios afectados, cuáles no tienen alternativa, una lista de dónde actuar primero (lanzadera, reforzar la alternativa o informar) y el perfil de cada municipio. El plan se puede descargar en CSV y compartir con un enlace.
-- **Laboratorio:** cada caso con sus gráficos, las validaciones (placebos y comparación con la regresión), qué explica el impacto y el método con sus limitaciones.
+- **Relato:** recorrido guiado sobre el mapa de municipios. Va de un día normal a los días de caos, las averías de una línea, adónde fue la gente (el bus del AMB en el corte de Gavà), cuánto dura el efecto y quién lo sufre.
+- **Planificador:** simulador de incidencias. Se elige el tipo (avería sin aviso, huelga general o huelga anunciada), la línea, la duración y, si se quiere, un municipio. Muestra los viajes perdidos, los municipios afectados, cuáles no tienen alternativa, una lista de dónde actuar primero (lanzadera, reforzar la alternativa o informar) y el perfil de cada municipio. En los municipios de la R2 Sud indica también las líneas de bus exprés del AMB. El plan se puede descargar en CSV y compartir con un enlace.
+- **Laboratorio:** cada caso con sus gráficos, las validaciones (placebos y comparación con la regresión), qué explica el impacto, el cambio de medio al bus del AMB en la R2 Sud (*Laboratorio → Cambio de medio*) y el método con sus limitaciones.
 
-No tiene cifras escritas a mano: todo sale de los resultados que exportan los notebooks 03, 04 y 05. Se puede ver en línea en el enlace de arriba o en local (ver [Cómo ejecutarlo](#cómo-ejecutarlo)). Detalle técnico: [`src/dashboard-v2/README.md`](src/dashboard-v2/README.md).
+Desde la cabecera se abre también la **Demo «R-MOVE en operación»**: una maqueta de cómo se usaría R-MOVE para preparar y activar los planes alternativos de transporte (sala de seguimiento, plan alternativo, evaluación y fichas municipales). Mezcla datos reales del Observatorio con datos ficticios de operación, separados en `demo_data.json`.
+
+No tiene cifras escritas a mano: todo sale de los resultados que exportan los notebooks 03 a 06 (salvo los datos ficticios de la Demo). Se puede ver en línea en el enlace de arriba o en local (ver [Cómo ejecutarlo](#cómo-ejecutarlo)). Detalle técnico: [`src/dashboard-v2/README.md`](src/dashboard-v2/README.md).
 
 ## Datos
 
@@ -104,11 +106,11 @@ pip install -r requirements.txt
 python scripts/datos.py comprobar
 ```
 
-**3. Ejecutar.** Un solo comando comprueba los datos de cada notebook y ejecuta del 01 al 05 en orden, guardándolos ya ejecutados. Después regenera el dashboard, lo valida y muestra qué cifras han cambiado. Si no están los CSV originales de Telefónica pero sí `movilidad_municipios.parquet`, se salta el 01.
+**3. Ejecutar.** Un solo comando comprueba los datos de cada notebook y ejecuta del 01 al 06 en orden, guardándolos ya ejecutados. Después regenera el dashboard, lo valida y muestra qué cifras han cambiado. Si no están los CSV originales de Telefónica pero sí `movilidad_municipios.parquet`, se salta el 01. El 06 es opcional: si faltan los datos del AMB, se salta con un aviso y el dashboard usa el último `bus_cambio_medio.json`.
 
 ```bash
 python scripts/actualizar_dashboard.py --desde 01   # todo (≈ 10 min con los CSV originales)
-python scripts/actualizar_dashboard.py              # solo 03, 04 y 05, los que alimentan el dashboard
+python scripts/actualizar_dashboard.py              # solo del 03 al 06, los que alimentan el dashboard
 ```
 
 **4. Ver el resultado.** Los notebooks se abren con `jupyter lab` (o en VS Code, con el intérprete de `.venv`). El dashboard regenerado se ve con `python -m http.server 8000`.
