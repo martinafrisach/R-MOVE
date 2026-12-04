@@ -1070,3 +1070,58 @@ html::-webkit-scrollbar{display:none}
   .hero-num strong{font-size:clamp(46px,min(6vw,10.5vh),88px)}
   .hero-num span{font-size:clamp(16px,2.4vh,21px)}
 }
+
+/* cambio de medio al bus (notebook 06): barras desde 0 hacia la derecha y pares corredor/control con el cero marcado */
+.bars.pos .track i,.bars.pares .track i{right:auto;left:0}
+.step.is-active .bars.pos .track i,.step.is-active .bars.pares .track i{transform-origin:left center}
+.step.is-active .bars.pares .track i.neg{transform-origin:right center}
+.bars.pares .track i.cero{width:1.5px;margin-left:-.75px;background:var(--muted);border-radius:0;z-index:1;animation:none}
+.bars.compact{gap:2px}
+.bars.compact .bar-row,.bars.pares .bar-row{grid-template-columns:128px 1fr 58px}
+.bar-row small{color:var(--muted);font-size:11.5px;margin-left:2px}
+.bars.pares{gap:12px}
+.bars.pares .par{display:grid;gap:5px}
+.step p.par-t{margin:0;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3}
+.step p.ley-inline{display:flex;gap:16px;margin:-6px 0 12px;font-size:12px}
+.ley-inline .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.step p.dura-bus{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
+@media (max-width:900px){.bars.compact .bar-row,.bars.pares .bar-row{grid-template-columns:104px 1fr 52px;font-size:12px}.bars.compact{gap:3px}}
+/* anotación con la etiqueta debajo del punto (cuando arriba ya hay otra) */
+.anno.abajo .pill{bottom:auto;top:14px}
+.anno.abajo .pill::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+
+/* Laboratorio · Cambio de medio (bus) */
+.cover-kpis dd.up{color:var(--up)}
+.lsec-sub{margin:22px 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lsec-fig .lsec-sub:first-child{margin-top:0}
+.lsec-fig .bars.pos{margin:0}
+.lsec-fig .bars.pos .bar-row{grid-template-columns:130px 1fr 64px}
+.bus-tab tr.dest td{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--c5) 12%,transparent)}
+.bus-tab td.sig{color:var(--up);font-weight:600}
+table.heat.bus-heat thead th:first-child{width:190px}
+table.heat.bus-heat td{padding:8px 4px}
+.bus-chips{display:inline-flex;margin:0 0 14px}
+#bu-f-of{margin-top:6px}
+@media (max-width:700px){table.heat.bus-heat thead th:first-child{width:104px}table.heat.bus-heat{font-size:11.5px;border-spacing:2px}table.heat.bus-heat th{font-size:11px;padding:3px}.bus-tab{font-size:11.5px}.lsec-fig .bars.pos .bar-row{grid-template-columns:110px 1fr 56px}}
+.tab-scroll{overflow-x:auto;max-width:100%}
+.lsec-fig{min-width:0}
+.tab-scroll .bus-tab{min-width:460px}
+
+/* Planificador · bus exprés del corredor R2 Sud (observado, notebook 06) */
+.pp-bus{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;margin:10px 0 0;padding:12px;border:1px dashed color-mix(in srgb,var(--c5) 60%,var(--edge));border-radius:var(--radius);background:color-mix(in srgb,var(--c5) 7%,transparent)}
+.pp-bus .ric{background:color-mix(in srgb,var(--c5) 22%,transparent);color:var(--c5)}
+.pp-bus b{font-size:14.5px}.pp-bus small{color:var(--muted);font-size:12px}
+.pp-bus p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.pp-bus p.small span{white-space:nowrap}
+em.obs{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c5);border:1px solid currentColor;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px;cursor:help}
+.acc.bus{background:color-mix(in srgb,var(--c5) 16%,transparent);color:var(--c5);margin-left:4px}
+.pp-accion-bus{border-left-color:var(--c5)!important;margin-top:12px}
+.pp-accion-bus small em.obs{text-transform:uppercase}
+
+/* acceso a la demo «R-MOVE en operación»: discreto, a la derecha, sin competir con la navegación */
+.demo-acceso{flex:none;display:inline-flex;align-items:center;height:32px;margin-left:22px;padding:0 12px;border:1px dashed var(--edge);border-radius:16px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color var(--motion-150) var(--ease-out),border-color var(--motion-150) var(--ease-out)}
+.demo-acceso:hover{color:var(--ink);border-color:var(--muted)}
+.demo-acceso + .tema{margin-left:10px}
+@media (max-width:1600px){.tablero{display:none}}   /* con el acceso a la demo no caben las cifras de la cabecera */
+@media (max-width:900px){.demo-acceso{margin-left:auto}.demo-acceso + .tema{margin-left:8px}}
+@media (max-width:520px){.demo-acceso span{display:none}}

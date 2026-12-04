@@ -129,7 +129,8 @@ R-MOVE/
 │   ├── 02_exploracion_y_referencia_mediana   Patrones de movilidad y primera referencia (mediana)
 │   ├── 03_impacto_municipios                 Análisis principal: efecto por municipio, línea y día
 │   ├── 04_impacto_barrios                    Efecto por barrio de destino en Barcelona
-│   └── 05_vulnerabilidad_motorizacion_renta  Relación del efecto con la motorización y la renta
+│   ├── 05_vulnerabilidad_motorizacion_renta  Relación del efecto con la motorización y la renta
+│   └── 06_cambio_medio_bus                   Cambio de medio al bus del AMB (validaciones) en la R2 Sud
 ├── src/
 │   ├── analysis/                             Funciones del notebook 02 (catálogo de incidencias y mediana), con test
 │   └── dashboard-v2/                         Observatorio: web (HTML, JS, CSS) y scripts que generan sus datos
@@ -148,7 +149,7 @@ R-MOVE/
 ## Limitaciones y próximos pasos
 
 ### Limitaciones
-- **Datos diarios de todos los medios de transporte:** no identifican el tren ni la hora, así que se mide cuántos viajes dejan de hacerse, no el cambio de medio.
+- **Datos diarios de todos los medios de transporte:** no identifican el tren ni la hora, así que se mide cuántos viajes dejan de hacerse, no el cambio de medio. El notebook 06 lo aproxima con las validaciones del bus del AMB (gestión indirecta, sin TMB), solo para el corredor de la R2 Sud.
 - **Pocos días de caos válidos (4)** y algunas líneas con pocos municipios (R3, R2 Nord): sus márgenes de error son amplios. Las averías de una sola línea se miden en solo 4 municipios cada una.
 - **El registro oficial** solo recoge incidencias con más de 10.000 viajeros afectados, y solo su primer día: los días limpios pueden contener incidencias menores.
 - **El control** (municipios sin Rodalies) puede notar el caos de forma indirecta, por ejemplo por el tráfico: el efecto real podría ser algo mayor.
@@ -187,7 +188,7 @@ Cómo trabaja el equipo en el repositorio (ramas, notebooks y datos): [`CONTRIBU
 | ID | Entregable | Dónde está |
 |---|---|---|
 | 1.1 | Base de datos integrada de movilidad | `notebooks/01_calidad_y_preparacion_datos.ipynb`, [`data/README.md`](data/README.md), `scripts/datos.py` |
-| 1.2 | Análisis de anomalías de movilidad | `notebooks/02` a `05`, `src/analysis/` |
+| 1.2 | Análisis de anomalías de movilidad | `notebooks/02` a `06` (el 06, cambio de medio al bus), `src/analysis/` |
 | 1.3 | Dashboard interactivo | `src/dashboard-v2/`, `scripts/actualizar_dashboard.py`, `.github/workflows/deploy-dashboard.yml` |
-| 1.4 | Casos de estudio | Notebook 03 (secciones 1, 4.4–4.6) y notebook 04; *Laboratorio → Casos* del Observatorio |
+| 1.4 | Casos de estudio | Notebook 03 (secciones 1, 4.4–4.6), notebook 04 y notebook 06 (corte de Gavà en el bus del AMB); *Laboratorio → Casos* y *Laboratorio → Cambio de medio* del Observatorio |
 | 1.5 | Documentación y presentación final | Este README, [`data/README.md`](data/README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`src/dashboard-v2/README.md`](src/dashboard-v2/README.md). |

@@ -1,0 +1,2289 @@
+{
+ "fuente": "AMB (validaciones de bus de gestión indirecta, 2023–2025), GTFS histórico del AMB (Transitland), registro oficial de incidencias de Rodalies y viajes por municipio (Telefónica). Notebook 06.",
+ "ruido_diario": [
+  {
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "ruido": 12.7
+  },
+  {
+   "corredor": "R2S",
+   "tipo": "local",
+   "ruido": 11.3
+  },
+  {
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "ruido": 11.6
+  },
+  {
+   "corredor": "R1",
+   "tipo": "local",
+   "ruido": 8.7
+  },
+  {
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "ruido": 17.1
+  },
+  {
+   "corredor": "R4",
+   "tipo": "local",
+   "ruido": 7.8
+  },
+  {
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "ruido": 8.5
+  },
+  {
+   "corredor": "nudo",
+   "tipo": "local",
+   "ruido": 7.5
+  }
+ ],
+ "gava": {
+  "periodo": [
+   "2023-05-02",
+   "2023-05-19"
+  ],
+  "laborables": 14,
+  "grupos": [
+   {
+    "corredor": "R2S",
+    "corredor_nombre": "R2 Sud",
+    "tipo": "a Barcelona",
+    "efecto": 25.0,
+    "ic_inf": 19.0,
+    "ic_sup": 34.8,
+    "p": 0.0,
+    "dias": 14
+   },
+   {
+    "corredor": "R2S",
+    "corredor_nombre": "R2 Sud",
+    "tipo": "local",
+    "efecto": -2.5,
+    "ic_inf": -6.0,
+    "ic_sup": 5.1,
+    "p": 0.683,
+    "dias": 14
+   },
+   {
+    "corredor": "R1",
+    "corredor_nombre": "R1",
+    "tipo": "a Barcelona",
+    "efecto": 0.6,
+    "ic_inf": -2.5,
+    "ic_sup": 9.4,
+    "p": 0.567,
+    "dias": 14
+   },
+   {
+    "corredor": "R1",
+    "corredor_nombre": "R1",
+    "tipo": "local",
+    "efecto": -2.4,
+    "ic_inf": -5.2,
+    "ic_sup": 3.6,
+    "p": 0.377,
+    "dias": 14
+   },
+   {
+    "corredor": "R4",
+    "corredor_nombre": "R4",
+    "tipo": "a Barcelona",
+    "efecto": -0.4,
+    "ic_inf": -9.1,
+    "ic_sup": 7.3,
+    "p": 0.771,
+    "dias": 14
+   },
+   {
+    "corredor": "R4",
+    "corredor_nombre": "R4",
+    "tipo": "local",
+    "efecto": -3.8,
+    "ic_inf": -7.9,
+    "ic_sup": -0.4,
+    "p": 0.033,
+    "dias": 14
+   },
+   {
+    "corredor": "nudo",
+    "corredor_nombre": "L'Hospitalet/El Prat",
+    "tipo": "a Barcelona",
+    "efecto": -0.3,
+    "ic_inf": -4.4,
+    "ic_sup": 4.4,
+    "p": 0.743,
+    "dias": 14
+   },
+   {
+    "corredor": "nudo",
+    "corredor_nombre": "L'Hospitalet/El Prat",
+    "tipo": "local",
+    "efecto": 3.7,
+    "ic_inf": -1.4,
+    "ic_sup": 6.5,
+    "p": 0.19,
+    "dias": 14
+   }
+  ],
+  "lineas": [
+   {
+    "linea": "X80",
+    "municipio": "Gavà",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 1750,
+    "efecto": 73.5,
+    "ic_inf": 59.7,
+    "ic_sup": 93.2,
+    "p": 0.0,
+    "efecto_vs_antes": 83.0,
+    "extra_dia": 1442
+   },
+   {
+    "linea": "L94",
+    "municipio": "Castelldefels",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 2153,
+    "efecto": 70.4,
+    "ic_inf": 42.5,
+    "ic_sup": 84.6,
+    "p": 0.0,
+    "efecto_vs_antes": 27.9,
+    "extra_dia": 840
+   },
+   {
+    "linea": "X95",
+    "municipio": "Castelldefels",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 2549,
+    "efecto": 63.5,
+    "ic_inf": 54.3,
+    "ic_sup": 86.5,
+    "p": 0.0,
+    "efecto_vs_antes": 65.9,
+    "extra_dia": 1709
+   },
+   {
+    "linea": "X97",
+    "municipio": "Castelldefels",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 551,
+    "efecto": 38.4,
+    "ic_inf": 26.6,
+    "ic_sup": 57.2,
+    "p": 0.0,
+    "efecto_vs_antes": 36.7,
+    "extra_dia": 208
+   },
+   {
+    "linea": "X86",
+    "municipio": "Viladecans",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 1957,
+    "efecto": 32.6,
+    "ic_inf": 22.6,
+    "ic_sup": 47.9,
+    "p": 0.0,
+    "efecto_vs_antes": 31.0,
+    "extra_dia": 658
+   },
+   {
+    "linea": "L80",
+    "municipio": "Gavà",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 5027,
+    "efecto": 15.7,
+    "ic_inf": 8.1,
+    "ic_sup": 23.7,
+    "p": 0.0,
+    "efecto_vs_antes": 13.1,
+    "extra_dia": 660
+   },
+   {
+    "linea": "L97",
+    "municipio": "Castelldefels",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 5349,
+    "efecto": 15.3,
+    "ic_inf": 8.1,
+    "ic_sup": 22.3,
+    "p": 0.0,
+    "efecto_vs_antes": 9.2,
+    "extra_dia": 530
+   },
+   {
+    "linea": "L95",
+    "municipio": "Castelldefels",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 4787,
+    "efecto": 14.2,
+    "ic_inf": 7.6,
+    "ic_sup": 24.4,
+    "p": 0.0,
+    "efecto_vs_antes": 17.2,
+    "extra_dia": 823
+   },
+   {
+    "linea": "L86",
+    "municipio": "Viladecans",
+    "tipo": "a Barcelona",
+    "validaciones_normales": 5215,
+    "efecto": 12.4,
+    "ic_inf": 6.4,
+    "ic_sup": 20.5,
+    "p": 0.0,
+    "efecto_vs_antes": 14.2,
+    "extra_dia": 740
+   },
+   {
+    "linea": "GA1",
+    "municipio": "Gavà",
+    "tipo": "local",
+    "validaciones_normales": 1371,
+    "efecto": 7.6,
+    "ic_inf": -2.9,
+    "ic_sup": 20.4,
+    "p": 0.157,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "L99",
+    "municipio": "Castelldefels",
+    "tipo": "local",
+    "validaciones_normales": 1561,
+    "efecto": 5.3,
+    "ic_inf": -2.3,
+    "ic_sup": 14.1,
+    "p": 0.178,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "L96",
+    "municipio": "Castelldefels",
+    "tipo": "local",
+    "validaciones_normales": 9071,
+    "efecto": 2.2,
+    "ic_inf": -1.7,
+    "ic_sup": 11.7,
+    "p": 0.198,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "VB1",
+    "municipio": "Viladecans",
+    "tipo": "local",
+    "validaciones_normales": 894,
+    "efecto": 0.4,
+    "ic_inf": -4.9,
+    "ic_sup": 11.3,
+    "p": 0.496,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "L82",
+    "municipio": "Viladecans",
+    "tipo": "local",
+    "validaciones_normales": 5445,
+    "efecto": -0.2,
+    "ic_inf": -5.6,
+    "ic_sup": 9.0,
+    "p": 0.801,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "CF1",
+    "municipio": "Castelldefels",
+    "tipo": "local",
+    "validaciones_normales": 421,
+    "efecto": -2.0,
+    "ic_inf": -8.9,
+    "ic_sup": 9.3,
+    "p": 0.849,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "L88",
+    "municipio": "Viladecans",
+    "tipo": "local",
+    "validaciones_normales": 944,
+    "efecto": -10.3,
+    "ic_inf": -16.1,
+    "ic_sup": -1.4,
+    "p": 0.025,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   },
+   {
+    "linea": "VB2",
+    "municipio": "Viladecans",
+    "tipo": "local",
+    "validaciones_normales": 1296,
+    "efecto": -26.4,
+    "ic_inf": -31.9,
+    "ic_sup": -19.7,
+    "p": 0.0,
+    "efecto_vs_antes": null,
+    "extra_dia": null
+   }
+  ],
+  "serie_diaria": [
+   {
+    "fecha": "2023-04-11",
+    "efecto": -41.6,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-12",
+    "efecto": 1.6,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-13",
+    "efecto": -25.2,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-14",
+    "efecto": 1.5,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-17",
+    "efecto": -7.5,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-18",
+    "efecto": -22.6,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-19",
+    "efecto": -0.2,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-20",
+    "efecto": -4.4,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-21",
+    "efecto": 9.7,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-24",
+    "efecto": 3.2,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-25",
+    "efecto": 3.8,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-26",
+    "efecto": 6.2,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-27",
+    "efecto": 1.7,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-04-28",
+    "efecto": 11.2,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-02",
+    "efecto": 27.2,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-03",
+    "efecto": 15.1,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-04",
+    "efecto": 39.0,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-05",
+    "efecto": 31.1,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-08",
+    "efecto": 24.0,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-09",
+    "efecto": 23.5,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-10",
+    "efecto": 19.2,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-11",
+    "efecto": 33.1,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-12",
+    "efecto": 25.0,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-15",
+    "efecto": 20.5,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-16",
+    "efecto": 19.2,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-17",
+    "efecto": 23.0,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-18",
+    "efecto": 28.4,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-19",
+    "efecto": 24.4,
+    "limpio": false,
+    "corte": true
+   },
+   {
+    "fecha": "2023-05-22",
+    "efecto": 18.6,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-23",
+    "efecto": 11.9,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-24",
+    "efecto": 16.5,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-25",
+    "efecto": 15.4,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-26",
+    "efecto": 13.9,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-30",
+    "efecto": 10.7,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-05-31",
+    "efecto": 14.4,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-01",
+    "efecto": 11.2,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-02",
+    "efecto": 24.4,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-06",
+    "efecto": 10.2,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-07",
+    "efecto": 10.9,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-08",
+    "efecto": 10.7,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-09",
+    "efecto": 16.2,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-12",
+    "efecto": -13.4,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-13",
+    "efecto": -0.7,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-14",
+    "efecto": 10.3,
+    "limpio": false,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-15",
+    "efecto": 15.0,
+    "limpio": true,
+    "corte": false
+   },
+   {
+    "fecha": "2023-06-16",
+    "efecto": 14.3,
+    "limpio": true,
+    "corte": false
+   }
+  ],
+  "vs_antes": 25.1,
+  "vs_despues": 13.0,
+  "despues_vs_antes": 10.8,
+  "persistencia": {
+   "2023": 14.0,
+   "2024": 3.3,
+   "2025": 1.2
+  },
+  "persistencia_exceso": 11.7,
+  "rescate": {
+   "validaciones_extra_dia": 7610,
+   "viajeros_afectados": 25007,
+   "tasa_max": 30.4
+  }
+ },
+ "montcada": {
+  "periodo": [
+   "2024-05-14",
+   "2024-06-14"
+  ],
+  "metodo_principal": [
+   {
+    "corredor": "R2S",
+    "corredor_nombre": "R2 Sud",
+    "tipo": "a Barcelona",
+    "efecto": 5.8,
+    "ic_inf": 1.7,
+    "ic_sup": 12.2,
+    "p": 0.006,
+    "dias": 23
+   },
+   {
+    "corredor": "R2S",
+    "corredor_nombre": "R2 Sud",
+    "tipo": "local",
+    "efecto": 4.2,
+    "ic_inf": 1.5,
+    "ic_sup": 10.8,
+    "p": 0.007,
+    "dias": 23
+   },
+   {
+    "corredor": "R1",
+    "corredor_nombre": "R1",
+    "tipo": "a Barcelona",
+    "efecto": 0.5,
+    "ic_inf": -2.1,
+    "ic_sup": 7.8,
+    "p": 0.528,
+    "dias": 20
+   },
+   {
+    "corredor": "R1",
+    "corredor_nombre": "R1",
+    "tipo": "local",
+    "efecto": -1.1,
+    "ic_inf": -3.3,
+    "ic_sup": 3.8,
+    "p": 0.704,
+    "dias": 21
+   },
+   {
+    "corredor": "R4",
+    "corredor_nombre": "R4",
+    "tipo": "a Barcelona",
+    "efecto": -4.9,
+    "ic_inf": -11.7,
+    "ic_sup": 0.5,
+    "p": 0.069,
+    "dias": 23
+   },
+   {
+    "corredor": "R4",
+    "corredor_nombre": "R4",
+    "tipo": "local",
+    "efecto": -6.9,
+    "ic_inf": -10.1,
+    "ic_sup": -4.4,
+    "p": 0.0,
+    "dias": 23
+   },
+   {
+    "corredor": "nudo",
+    "corredor_nombre": "L'Hospitalet/El Prat",
+    "tipo": "a Barcelona",
+    "efecto": -4.0,
+    "ic_inf": -7.2,
+    "ic_sup": -0.7,
+    "p": 0.025,
+    "dias": 23
+   },
+   {
+    "corredor": "nudo",
+    "corredor_nombre": "L'Hospitalet/El Prat",
+    "tipo": "local",
+    "efecto": -1.7,
+    "ic_inf": -5.7,
+    "ic_sup": 0.1,
+    "p": 0.055,
+    "dias": 23
+   }
+  ],
+  "comparacion_anios": [
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "2023": 11.4,
+    "2024": 2.3,
+    "2025": -2.0,
+    "2024 − media 2023 y 2025": -2.4
+   },
+   {
+    "grupo": "R2 Sud · local",
+    "2023": -3.8,
+    "2024": -0.6,
+    "2025": 8.2,
+    "2024 − media 2023 y 2025": -2.8
+   },
+   {
+    "grupo": "R1 · a Barcelona",
+    "2023": 2.2,
+    "2024": 0.5,
+    "2025": -2.9,
+    "2024 − media 2023 y 2025": 0.9
+   },
+   {
+    "grupo": "R1 · local",
+    "2023": 1.8,
+    "2024": -1.0,
+    "2025": 1.5,
+    "2024 − media 2023 y 2025": -2.7
+   },
+   {
+    "grupo": "R4 · a Barcelona",
+    "2023": -1.1,
+    "2024": 1.8,
+    "2025": -7.0,
+    "2024 − media 2023 y 2025": 5.9
+   },
+   {
+    "grupo": "R4 · local",
+    "2023": 5.9,
+    "2024": -5.4,
+    "2025": -6.4,
+    "2024 − media 2023 y 2025": -5.2
+   },
+   {
+    "grupo": "L'Hospitalet/El Prat · a Barcelona",
+    "2023": 5.5,
+    "2024": 4.5,
+    "2025": 1.2,
+    "2024 − media 2023 y 2025": 1.1
+   },
+   {
+    "grupo": "L'Hospitalet/El Prat · local",
+    "2023": 2.7,
+    "2024": 0.3,
+    "2025": 0.1,
+    "2024 − media 2023 y 2025": -1.1
+   }
+  ]
+ },
+ "dias_caos": [
+  {
+   "caso": "13/05/24",
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "efecto": 5.0,
+   "ic_inf": -11.2,
+   "ic_sup": 44.2,
+   "p": 0.526
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "R2S",
+   "tipo": "local",
+   "efecto": 0.5,
+   "ic_inf": -13.0,
+   "ic_sup": 33.1,
+   "p": 0.959
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "R1",
+   "tipo": "local",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "efecto": 16.1,
+   "ic_inf": -15.1,
+   "ic_sup": 59.8,
+   "p": 0.307
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "R4",
+   "tipo": "local",
+   "efecto": -5.1,
+   "ic_inf": -18.7,
+   "ic_sup": 11.9,
+   "p": 0.407
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "efecto": -12.0,
+   "ic_inf": -24.2,
+   "ic_sup": 3.0,
+   "p": 0.081
+  },
+  {
+   "caso": "13/05/24",
+   "corredor": "nudo",
+   "tipo": "local",
+   "efecto": -7.1,
+   "ic_inf": -23.3,
+   "ic_sup": 5.7,
+   "p": 0.193
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "efecto": 5.0,
+   "ic_inf": -11.2,
+   "ic_sup": 44.2,
+   "p": 0.519
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R2S",
+   "tipo": "local",
+   "efecto": -4.7,
+   "ic_inf": -17.5,
+   "ic_sup": 26.2,
+   "p": 0.439
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R1",
+   "tipo": "local",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "efecto": 11.0,
+   "ic_inf": -18.8,
+   "ic_sup": 52.9,
+   "p": 0.429
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "R4",
+   "tipo": "local",
+   "efecto": 2.3,
+   "ic_inf": -12.3,
+   "ic_sup": 20.7,
+   "p": 0.852
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "efecto": -1.8,
+   "ic_inf": -15.4,
+   "ic_sup": 14.9,
+   "p": 0.593
+  },
+  {
+   "caso": "17/03/25",
+   "corredor": "nudo",
+   "tipo": "local",
+   "efecto": -0.4,
+   "ic_inf": -17.8,
+   "ic_sup": 13.4,
+   "p": 0.822
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "efecto": 7.5,
+   "ic_inf": -9.1,
+   "ic_sup": 47.6,
+   "p": 0.415
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R2S",
+   "tipo": "local",
+   "efecto": 0.3,
+   "ic_inf": -13.1,
+   "ic_sup": 32.9,
+   "p": 0.967
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R1",
+   "tipo": "local",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "efecto": 10.1,
+   "ic_inf": -19.5,
+   "ic_sup": 51.6,
+   "p": 0.475
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "R4",
+   "tipo": "local",
+   "efecto": 11.7,
+   "ic_inf": -4.2,
+   "ic_sup": 31.8,
+   "p": 0.156
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "efecto": 6.1,
+   "ic_inf": -8.5,
+   "ic_sup": 24.2,
+   "p": 0.319
+  },
+  {
+   "caso": "26/03/25",
+   "corredor": "nudo",
+   "tipo": "local",
+   "efecto": 9.9,
+   "ic_inf": -9.3,
+   "ic_sup": 25.0,
+   "p": 0.156
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "efecto": 12.9,
+   "ic_inf": -4.5,
+   "ic_sup": 55.1,
+   "p": 0.207
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R2S",
+   "tipo": "local",
+   "efecto": 5.4,
+   "ic_inf": -8.7,
+   "ic_sup": 39.6,
+   "p": 0.409
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R1",
+   "tipo": "local",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "efecto": 3.5,
+   "ic_inf": -24.3,
+   "ic_sup": 42.5,
+   "p": 0.851
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "R4",
+   "tipo": "local",
+   "efecto": 3.2,
+   "ic_inf": -11.5,
+   "ic_sup": 21.7,
+   "p": 0.733
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "efecto": 1.9,
+   "ic_inf": -12.2,
+   "ic_sup": 19.3,
+   "p": 0.822
+  },
+  {
+   "caso": "01/04/25",
+   "corredor": "nudo",
+   "tipo": "local",
+   "efecto": -1.7,
+   "ic_inf": -18.8,
+   "ic_sup": 11.9,
+   "p": 0.667
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R2S",
+   "tipo": "a Barcelona",
+   "efecto": 8.4,
+   "ic_inf": -2.9,
+   "ic_sup": 29.2,
+   "p": 0.128
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R2S",
+   "tipo": "local",
+   "efecto": 0.3,
+   "ic_inf": -8.3,
+   "ic_sup": 17.1,
+   "p": 0.876
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R1",
+   "tipo": "a Barcelona",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R1",
+   "tipo": "local",
+   "efecto": null,
+   "ic_inf": null,
+   "ic_sup": null,
+   "p": null
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R4",
+   "tipo": "a Barcelona",
+   "efecto": 8.2,
+   "ic_inf": -10.9,
+   "ic_sup": 28.7,
+   "p": 0.411
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "R4",
+   "tipo": "local",
+   "efecto": 5.7,
+   "ic_inf": -3.2,
+   "ic_sup": 14.8,
+   "p": 0.234
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "nudo",
+   "tipo": "a Barcelona",
+   "efecto": 2.0,
+   "ic_inf": -6.7,
+   "ic_sup": 13.8,
+   "p": 0.669
+  },
+  {
+   "caso": "Media de las 3 huelgas",
+   "corredor": "nudo",
+   "tipo": "local",
+   "efecto": 2.5,
+   "ic_inf": -7.6,
+   "ic_sup": 9.7,
+   "p": 0.692
+  }
+ ],
+ "tendencia_r2s": {
+  "demanda": [
+   {
+    "corredor": "R2S",
+    "tipo": "a Barcelona",
+    "lineas": 9,
+    "validaciones_2023": 30447,
+    "cambio_2024": 35.0,
+    "cambio_2025": 43.6
+   },
+   {
+    "corredor": "R2S",
+    "tipo": "local",
+    "lineas": 8,
+    "validaciones_2023": 20745,
+    "cambio_2024": 7.1,
+    "cambio_2025": 16.6
+   },
+   {
+    "corredor": "R1",
+    "tipo": "a Barcelona",
+    "lineas": 6,
+    "validaciones_2023": 48654,
+    "cambio_2024": 11.2,
+    "cambio_2025": 12.3
+   },
+   {
+    "corredor": "R1",
+    "tipo": "local",
+    "lineas": 12,
+    "validaciones_2023": 48249,
+    "cambio_2024": 14.0,
+    "cambio_2025": 12.2
+   },
+   {
+    "corredor": "R4",
+    "tipo": "a Barcelona",
+    "lineas": 1,
+    "validaciones_2023": 1301,
+    "cambio_2024": 27.2,
+    "cambio_2025": 51.1
+   },
+   {
+    "corredor": "R4",
+    "tipo": "local",
+    "lineas": 5,
+    "validaciones_2023": 6342,
+    "cambio_2024": 14.0,
+    "cambio_2025": 18.6
+   },
+   {
+    "corredor": "nudo",
+    "tipo": "a Barcelona",
+    "lineas": 5,
+    "validaciones_2023": 37725,
+    "cambio_2024": 6.8,
+    "cambio_2025": 6.4
+   },
+   {
+    "corredor": "nudo",
+    "tipo": "local",
+    "lineas": 5,
+    "validaciones_2023": 15455,
+    "cambio_2024": 10.0,
+    "cambio_2025": 22.4
+   },
+   {
+    "corredor": "control",
+    "tipo": "a Barcelona",
+    "lineas": 7,
+    "validaciones_2023": 27286,
+    "cambio_2024": 10.4,
+    "cambio_2025": 23.8
+   },
+   {
+    "corredor": "control",
+    "tipo": "local",
+    "lineas": 22,
+    "validaciones_2023": 54871,
+    "cambio_2024": 13.3,
+    "cambio_2025": 13.9
+   }
+  ],
+  "indice_mensual": [
+   {
+    "mes": "2023-01",
+    "r2s_a_bcn": 94.2,
+    "control_a_bcn": 89.9
+   },
+   {
+    "mes": "2023-02",
+    "r2s_a_bcn": 85.2,
+    "control_a_bcn": 100.0
+   },
+   {
+    "mes": "2023-03",
+    "r2s_a_bcn": 107.6,
+    "control_a_bcn": 102.8
+   },
+   {
+    "mes": "2023-04",
+    "r2s_a_bcn": 113.0,
+    "control_a_bcn": 107.3
+   },
+   {
+    "mes": "2023-05",
+    "r2s_a_bcn": 137.4,
+    "control_a_bcn": 106.1
+   },
+   {
+    "mes": "2023-06",
+    "r2s_a_bcn": 127.5,
+    "control_a_bcn": 102.0
+   },
+   {
+    "mes": "2023-07",
+    "r2s_a_bcn": 129.6,
+    "control_a_bcn": 95.2
+   },
+   {
+    "mes": "2023-09",
+    "r2s_a_bcn": 129.9,
+    "control_a_bcn": 104.5
+   },
+   {
+    "mes": "2023-10",
+    "r2s_a_bcn": 140.2,
+    "control_a_bcn": 113.4
+   },
+   {
+    "mes": "2023-11",
+    "r2s_a_bcn": 138.8,
+    "control_a_bcn": 111.8
+   },
+   {
+    "mes": "2023-12",
+    "r2s_a_bcn": 135.7,
+    "control_a_bcn": 99.3
+   },
+   {
+    "mes": "2024-01",
+    "r2s_a_bcn": 133.8,
+    "control_a_bcn": 100.2
+   },
+   {
+    "mes": "2024-02",
+    "r2s_a_bcn": 144.8,
+    "control_a_bcn": 110.3
+   },
+   {
+    "mes": "2024-03",
+    "r2s_a_bcn": 148.5,
+    "control_a_bcn": 116.5
+   },
+   {
+    "mes": "2024-04",
+    "r2s_a_bcn": 153.8,
+    "control_a_bcn": 116.1
+   },
+   {
+    "mes": "2024-05",
+    "r2s_a_bcn": 158.9,
+    "control_a_bcn": 117.0
+   },
+   {
+    "mes": "2024-06",
+    "r2s_a_bcn": 156.7,
+    "control_a_bcn": 111.3
+   },
+   {
+    "mes": "2024-07",
+    "r2s_a_bcn": 154.4,
+    "control_a_bcn": 101.7
+   },
+   {
+    "mes": "2024-09",
+    "r2s_a_bcn": 159.2,
+    "control_a_bcn": 102.5
+   },
+   {
+    "mes": "2024-10",
+    "r2s_a_bcn": 164.7,
+    "control_a_bcn": 121.9
+   },
+   {
+    "mes": "2024-11",
+    "r2s_a_bcn": 159.9,
+    "control_a_bcn": 127.7
+   },
+   {
+    "mes": "2024-12",
+    "r2s_a_bcn": 151.4,
+    "control_a_bcn": 116.6
+   },
+   {
+    "mes": "2025-01",
+    "r2s_a_bcn": 148.7,
+    "control_a_bcn": 119.6
+   },
+   {
+    "mes": "2025-02",
+    "r2s_a_bcn": 154.7,
+    "control_a_bcn": 125.1
+   },
+   {
+    "mes": "2025-03",
+    "r2s_a_bcn": 156.9,
+    "control_a_bcn": 126.9
+   },
+   {
+    "mes": "2025-04",
+    "r2s_a_bcn": 168.2,
+    "control_a_bcn": 132.8
+   },
+   {
+    "mes": "2025-05",
+    "r2s_a_bcn": 166.6,
+    "control_a_bcn": 130.5
+   },
+   {
+    "mes": "2025-06",
+    "r2s_a_bcn": 167.6,
+    "control_a_bcn": 128.9
+   }
+  ],
+  "oferta_y_demanda_expres": {
+   "X80": [
+    {
+     "mes": "2023-01",
+     "expediciones": 92,
+     "validaciones": 1539.0
+    },
+    {
+     "mes": "2023-02",
+     "expediciones": 92,
+     "validaciones": 1183.0
+    },
+    {
+     "mes": "2023-03",
+     "expediciones": 92,
+     "validaciones": 1840.0
+    },
+    {
+     "mes": "2023-04",
+     "expediciones": 92,
+     "validaciones": 1702.0
+    },
+    {
+     "mes": "2023-05",
+     "expediciones": 92,
+     "validaciones": 2932.0
+    },
+    {
+     "mes": "2023-06",
+     "expediciones": 92,
+     "validaciones": 2130.0
+    },
+    {
+     "mes": "2023-07",
+     "expediciones": 92,
+     "validaciones": 1945.0
+    },
+    {
+     "mes": "2023-10",
+     "expediciones": 92,
+     "validaciones": 2424.0
+    },
+    {
+     "mes": "2023-11",
+     "expediciones": 122,
+     "validaciones": 2998.0
+    },
+    {
+     "mes": "2023-12",
+     "expediciones": 122,
+     "validaciones": 3007.0
+    },
+    {
+     "mes": "2024-01",
+     "expediciones": 122,
+     "validaciones": 3315.0
+    },
+    {
+     "mes": "2024-02",
+     "expediciones": 122,
+     "validaciones": 3550.0
+    },
+    {
+     "mes": "2024-03",
+     "expediciones": 122,
+     "validaciones": 3642.0
+    },
+    {
+     "mes": "2024-04",
+     "expediciones": 122,
+     "validaciones": 3673.0
+    },
+    {
+     "mes": "2024-05",
+     "expediciones": 122,
+     "validaciones": 3934.0
+    },
+    {
+     "mes": "2024-06",
+     "expediciones": 122,
+     "validaciones": 3688.0
+    },
+    {
+     "mes": "2024-07",
+     "expediciones": 122,
+     "validaciones": 3268.0
+    },
+    {
+     "mes": "2024-10",
+     "expediciones": 122,
+     "validaciones": 4272.0
+    },
+    {
+     "mes": "2024-11",
+     "expediciones": 122,
+     "validaciones": 4162.0
+    },
+    {
+     "mes": "2024-12",
+     "expediciones": 122,
+     "validaciones": 3950.0
+    },
+    {
+     "mes": "2025-01",
+     "expediciones": 122,
+     "validaciones": 4087.0
+    },
+    {
+     "mes": "2025-02",
+     "expediciones": 122,
+     "validaciones": 4259.0
+    },
+    {
+     "mes": "2025-03",
+     "expediciones": 122,
+     "validaciones": 4208.0
+    },
+    {
+     "mes": "2025-04",
+     "expediciones": 122,
+     "validaciones": 4410.0
+    },
+    {
+     "mes": "2025-05",
+     "expediciones": 122,
+     "validaciones": 4254.0
+    },
+    {
+     "mes": "2025-06",
+     "expediciones": 122,
+     "validaciones": 3991.0
+    }
+   ],
+   "X86": [
+    {
+     "mes": "2023-01",
+     "expediciones": 92,
+     "validaciones": 1760.0
+    },
+    {
+     "mes": "2023-02",
+     "expediciones": 92,
+     "validaciones": 1258.0
+    },
+    {
+     "mes": "2023-03",
+     "expediciones": 92,
+     "validaciones": 1916.0
+    },
+    {
+     "mes": "2023-04",
+     "expediciones": 92,
+     "validaciones": 1957.0
+    },
+    {
+     "mes": "2023-05",
+     "expediciones": 92,
+     "validaciones": 2593.0
+    },
+    {
+     "mes": "2023-06",
+     "expediciones": 92,
+     "validaciones": 2259.0
+    },
+    {
+     "mes": "2023-07",
+     "expediciones": 92,
+     "validaciones": 2002.0
+    },
+    {
+     "mes": "2023-10",
+     "expediciones": 92,
+     "validaciones": 3072.0
+    },
+    {
+     "mes": "2023-11",
+     "expediciones": 122,
+     "validaciones": 3466.0
+    },
+    {
+     "mes": "2023-12",
+     "expediciones": 122,
+     "validaciones": 3267.0
+    },
+    {
+     "mes": "2024-01",
+     "expediciones": 122,
+     "validaciones": 3332.0
+    },
+    {
+     "mes": "2024-02",
+     "expediciones": 122,
+     "validaciones": 3707.0
+    },
+    {
+     "mes": "2024-03",
+     "expediciones": 122,
+     "validaciones": 3754.0
+    },
+    {
+     "mes": "2024-04",
+     "expediciones": 122,
+     "validaciones": 3911.0
+    },
+    {
+     "mes": "2024-05",
+     "expediciones": 122,
+     "validaciones": 4118.0
+    },
+    {
+     "mes": "2024-06",
+     "expediciones": 122,
+     "validaciones": 3642.0
+    },
+    {
+     "mes": "2024-07",
+     "expediciones": 122,
+     "validaciones": 3367.0
+    },
+    {
+     "mes": "2024-10",
+     "expediciones": 122,
+     "validaciones": 4273.0
+    },
+    {
+     "mes": "2024-11",
+     "expediciones": 122,
+     "validaciones": 4160.0
+    },
+    {
+     "mes": "2024-12",
+     "expediciones": 122,
+     "validaciones": 4076.0
+    },
+    {
+     "mes": "2025-01",
+     "expediciones": 122,
+     "validaciones": 3736.0
+    },
+    {
+     "mes": "2025-02",
+     "expediciones": 122,
+     "validaciones": 3958.0
+    },
+    {
+     "mes": "2025-03",
+     "expediciones": 122,
+     "validaciones": 4282.0
+    },
+    {
+     "mes": "2025-04",
+     "expediciones": 122,
+     "validaciones": 4196.0
+    },
+    {
+     "mes": "2025-05",
+     "expediciones": 122,
+     "validaciones": 4269.0
+    },
+    {
+     "mes": "2025-06",
+     "expediciones": 122,
+     "validaciones": 4099.0
+    }
+   ],
+   "X95": [
+    {
+     "mes": "2023-01",
+     "expediciones": 92,
+     "validaciones": 2086.0
+    },
+    {
+     "mes": "2023-02",
+     "expediciones": 92,
+     "validaciones": 1444.0
+    },
+    {
+     "mes": "2023-03",
+     "expediciones": 92,
+     "validaciones": 2560.0
+    },
+    {
+     "mes": "2023-04",
+     "expediciones": 92,
+     "validaciones": 2575.0
+    },
+    {
+     "mes": "2023-05",
+     "expediciones": 92,
+     "validaciones": 4092.0
+    },
+    {
+     "mes": "2023-06",
+     "expediciones": 92,
+     "validaciones": 2979.0
+    },
+    {
+     "mes": "2023-07",
+     "expediciones": 92,
+     "validaciones": 2759.0
+    },
+    {
+     "mes": "2023-10",
+     "expediciones": 92,
+     "validaciones": 3762.0
+    },
+    {
+     "mes": "2023-11",
+     "expediciones": 92,
+     "validaciones": 3795.0
+    },
+    {
+     "mes": "2023-12",
+     "expediciones": 92,
+     "validaciones": 3256.0
+    },
+    {
+     "mes": "2024-01",
+     "expediciones": 92,
+     "validaciones": 3182.0
+    },
+    {
+     "mes": "2024-02",
+     "expediciones": 92,
+     "validaciones": 3852.0
+    },
+    {
+     "mes": "2024-03",
+     "expediciones": 92,
+     "validaciones": 4054.0
+    },
+    {
+     "mes": "2024-04",
+     "expediciones": 92,
+     "validaciones": 3927.0
+    },
+    {
+     "mes": "2024-05",
+     "expediciones": 92,
+     "validaciones": 4121.0
+    },
+    {
+     "mes": "2024-06",
+     "expediciones": 109,
+     "validaciones": 3749.0
+    },
+    {
+     "mes": "2024-07",
+     "expediciones": 109,
+     "validaciones": 3466.0
+    },
+    {
+     "mes": "2024-10",
+     "expediciones": 109,
+     "validaciones": 4651.0
+    },
+    {
+     "mes": "2024-11",
+     "expediciones": 109,
+     "validaciones": 4815.0
+    },
+    {
+     "mes": "2024-12",
+     "expediciones": 109,
+     "validaciones": 4520.0
+    },
+    {
+     "mes": "2025-01",
+     "expediciones": 109,
+     "validaciones": 4243.0
+    },
+    {
+     "mes": "2025-02",
+     "expediciones": 109,
+     "validaciones": 4348.0
+    },
+    {
+     "mes": "2025-03",
+     "expediciones": 109,
+     "validaciones": 4729.0
+    },
+    {
+     "mes": "2025-04",
+     "expediciones": 109,
+     "validaciones": 5132.0
+    },
+    {
+     "mes": "2025-05",
+     "expediciones": 109,
+     "validaciones": 4930.0
+    },
+    {
+     "mes": "2025-06",
+     "expediciones": 109,
+     "validaciones": 4320.0
+    }
+   ],
+   "X97": [
+    {
+     "mes": "2023-01",
+     "expediciones": 38,
+     "validaciones": 381.0
+    },
+    {
+     "mes": "2023-02",
+     "expediciones": 38,
+     "validaciones": 304.0
+    },
+    {
+     "mes": "2023-03",
+     "expediciones": 38,
+     "validaciones": 572.0
+    },
+    {
+     "mes": "2023-04",
+     "expediciones": 38,
+     "validaciones": 559.0
+    },
+    {
+     "mes": "2023-05",
+     "expediciones": 38,
+     "validaciones": 774.0
+    },
+    {
+     "mes": "2023-06",
+     "expediciones": 38,
+     "validaciones": 557.0
+    },
+    {
+     "mes": "2023-07",
+     "expediciones": 38,
+     "validaciones": 459.0
+    },
+    {
+     "mes": "2023-10",
+     "expediciones": 38,
+     "validaciones": 924.0
+    },
+    {
+     "mes": "2023-11",
+     "expediciones": 76,
+     "validaciones": 1168.0
+    },
+    {
+     "mes": "2023-12",
+     "expediciones": 76,
+     "validaciones": 1087.0
+    },
+    {
+     "mes": "2024-01",
+     "expediciones": 76,
+     "validaciones": 973.0
+    },
+    {
+     "mes": "2024-02",
+     "expediciones": 76,
+     "validaciones": 1126.0
+    },
+    {
+     "mes": "2024-03",
+     "expediciones": 76,
+     "validaciones": 1204.0
+    },
+    {
+     "mes": "2024-04",
+     "expediciones": 76,
+     "validaciones": 1231.0
+    },
+    {
+     "mes": "2024-05",
+     "expediciones": 76,
+     "validaciones": 1242.0
+    },
+    {
+     "mes": "2024-06",
+     "expediciones": 76,
+     "validaciones": 1060.0
+    },
+    {
+     "mes": "2024-07",
+     "expediciones": 76,
+     "validaciones": 960.0
+    },
+    {
+     "mes": "2024-10",
+     "expediciones": 76,
+     "validaciones": 1503.0
+    },
+    {
+     "mes": "2024-11",
+     "expediciones": 76,
+     "validaciones": 1513.0
+    },
+    {
+     "mes": "2024-12",
+     "expediciones": 76,
+     "validaciones": 1499.0
+    },
+    {
+     "mes": "2025-01",
+     "expediciones": 76,
+     "validaciones": 1254.0
+    },
+    {
+     "mes": "2025-02",
+     "expediciones": 76,
+     "validaciones": 1377.0
+    },
+    {
+     "mes": "2025-03",
+     "expediciones": 76,
+     "validaciones": 1535.0
+    },
+    {
+     "mes": "2025-04",
+     "expediciones": 76,
+     "validaciones": 1422.0
+    },
+    {
+     "mes": "2025-05",
+     "expediciones": 76,
+     "validaciones": 1416.0
+    },
+    {
+     "mes": "2025-06",
+     "expediciones": 76,
+     "validaciones": 1229.0
+    }
+   ]
+  },
+  "cambios_oferta": [
+   {
+    "línea": "X80",
+    "mes": "11/2023",
+    "de": 92,
+    "a": 122
+   },
+   {
+    "línea": "X86",
+    "mes": "11/2023",
+    "de": 92,
+    "a": 122
+   },
+   {
+    "línea": "X95",
+    "mes": "06/2024",
+    "de": 92,
+    "a": 109
+   },
+   {
+    "línea": "X97",
+    "mes": "11/2023",
+    "de": 38,
+    "a": 76
+   },
+   {
+    "línea": "X83",
+    "mes": "01/2024",
+    "de": 0,
+    "a": 45
+   },
+   {
+    "línea": "X83",
+    "mes": "02/2024",
+    "de": 45,
+    "a": 44
+   },
+   {
+    "línea": "X83",
+    "mes": "01/2025",
+    "de": 44,
+    "a": 73
+   },
+   {
+    "línea": "X84",
+    "mes": "01/2024",
+    "de": 0,
+    "a": 35
+   },
+   {
+    "línea": "X84",
+    "mes": "01/2025",
+    "de": 35,
+    "a": 60
+   },
+   {
+    "línea": "L94",
+    "mes": "05/2023",
+    "de": 65,
+    "a": 102
+   },
+   {
+    "línea": "L94",
+    "mes": "06/2023",
+    "de": 102,
+    "a": 135
+   },
+   {
+    "línea": "L94",
+    "mes": "10/2023",
+    "de": 135,
+    "a": 102
+   },
+   {
+    "línea": "L94",
+    "mes": "06/2024",
+    "de": 102,
+    "a": 135
+   },
+   {
+    "línea": "L94",
+    "mes": "10/2024",
+    "de": 135,
+    "a": 102
+   },
+   {
+    "línea": "L94",
+    "mes": "06/2025",
+    "de": 102,
+    "a": 135
+   }
+  ],
+  "carga_grupo": [
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "2023": 33.2,
+    "2024": 39.6,
+    "2025": 41.7,
+    "cambio": 25.6
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "2023": 33.9,
+    "2024": 33.3,
+    "2025": 34.9,
+    "cambio": 3.1
+   }
+  ],
+  "carga_lineas": [
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "L80",
+    "2023": 34.3,
+    "2024": 46.7,
+    "2025": 46.6,
+    "cambio": 35.6
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "L86",
+    "2023": 36.4,
+    "2024": 38.9,
+    "2025": 42.6,
+    "cambio": 17.3
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "L94",
+    "2023": 33.1,
+    "2024": 37.8,
+    "2025": 39.9,
+    "cambio": 20.5
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "L95",
+    "2023": 45.4,
+    "2024": 58.6,
+    "2025": 61.1,
+    "cambio": 34.6
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "L97",
+    "2023": 43.8,
+    "2024": 46.6,
+    "2025": 46.3,
+    "cambio": 5.6
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X80",
+    "2023": 19.2,
+    "2024": 30.0,
+    "2025": 34.9,
+    "cambio": 81.3
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X83",
+    "2023": null,
+    "2024": 18.8,
+    "2025": 16.6,
+    "cambio": null
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X84",
+    "2023": null,
+    "2024": 17.5,
+    "2025": 16.6,
+    "cambio": null
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X86",
+    "2023": 21.0,
+    "2024": 31.4,
+    "2025": 34.7,
+    "cambio": 64.8
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X95",
+    "2023": 27.9,
+    "2024": 43.4,
+    "2025": 44.3,
+    "cambio": 58.8
+   },
+   {
+    "grupo": "R2 Sud · a Barcelona",
+    "linea": "X97",
+    "2023": 14.9,
+    "2024": 16.0,
+    "2025": 18.7,
+    "cambio": 25.5
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "B20",
+    "2023": 47.5,
+    "2024": 50.4,
+    "2025": 50.9,
+    "cambio": 7.2
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "JM",
+    "2023": 26.9,
+    "2024": 25.3,
+    "2025": 27.3,
+    "cambio": 1.5
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "L70",
+    "2023": 68.5,
+    "2024": 28.7,
+    "2025": 40.5,
+    "cambio": -40.8
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "L72",
+    "2023": 34.9,
+    "2024": 38.3,
+    "2025": 37.3,
+    "cambio": 7.1
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "X30",
+    "2023": 30.9,
+    "2024": 29.5,
+    "2025": 25.8,
+    "cambio": -16.4
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "X70",
+    "2023": 20.7,
+    "2024": 26.3,
+    "2025": 22.0,
+    "cambio": 6.6
+   },
+   {
+    "grupo": "Control · a Barcelona",
+    "linea": "X79",
+    "2023": 27.2,
+    "2024": 33.7,
+    "2025": 36.3,
+    "cambio": 33.5
+   }
+  ],
+  "viajes": [
+   {
+    "grupo": "R2 Sud",
+    "municipio": "Castelldefels",
+    "viajes_2023": 12881,
+    "cambio_2024": 1.2,
+    "cambio_2025": -8.6
+   },
+   {
+    "grupo": "R2 Sud",
+    "municipio": "Gavà",
+    "viajes_2023": 8713,
+    "cambio_2024": 7.6,
+    "cambio_2025": 10.3
+   },
+   {
+    "grupo": "R2 Sud",
+    "municipio": "Viladecans",
+    "viajes_2023": 15807,
+    "cambio_2024": -8.8,
+    "cambio_2025": -7.6
+   },
+   {
+    "grupo": "R2 Sud",
+    "municipio": "Total",
+    "viajes_2023": 37231,
+    "cambio_2024": -1.0,
+    "cambio_2025": -4.4
+   },
+   {
+    "grupo": "Control",
+    "municipio": "Esplugues de Llobregat",
+    "viajes_2023": 26643,
+    "cambio_2024": 2.2,
+    "cambio_2025": 7.5
+   },
+   {
+    "grupo": "Control",
+    "municipio": "Sant Boi de Llobregat",
+    "viajes_2023": 16651,
+    "cambio_2024": 6.4,
+    "cambio_2025": 19.6
+   },
+   {
+    "grupo": "Control",
+    "municipio": "Sant Just Desvern",
+    "viajes_2023": 9094,
+    "cambio_2024": 12.9,
+    "cambio_2025": 9.9
+   },
+   {
+    "grupo": "Control",
+    "municipio": "Santa Coloma de Gramenet",
+    "viajes_2023": 25594,
+    "cambio_2024": 0.3,
+    "cambio_2025": 9.6
+   },
+   {
+    "grupo": "Control",
+    "municipio": "Total",
+    "viajes_2023": 78370,
+    "cambio_2024": 3.2,
+    "cambio_2025": 10.0
+   }
+  ]
+ },
+ "corredores": [
+  {
+   "corredor": "R2S",
+   "corredor_nombre": "R2 Sud",
+   "municipios": "Castelldefels, Gavà, Viladecans",
+   "pct_metro_fgc": 0.0,
+   "lineas_a_bcn": 9,
+   "bus_a_bcn": 43.6,
+   "carga": 25.6,
+   "bus_local": 16.6,
+   "viajes_a_bcn": -4.4
+  },
+  {
+   "corredor": "R1",
+   "corredor_nombre": "R1",
+   "municipios": "Badalona, Montgat, Sant Adrià",
+   "pct_metro_fgc": 67.0,
+   "lineas_a_bcn": 6,
+   "bus_a_bcn": 12.3,
+   "carga": 13.2,
+   "bus_local": 12.2,
+   "viajes_a_bcn": 1.6
+  },
+  {
+   "corredor": "R4",
+   "corredor_nombre": "R4",
+   "municipios": "Sant Joan Despí, Sant Feliu de Llobregat, Molins de Rei, Papiol",
+   "pct_metro_fgc": 50.0,
+   "lineas_a_bcn": 1,
+   "bus_a_bcn": 51.1,
+   "carga": 48.2,
+   "bus_local": 18.6,
+   "viajes_a_bcn": 8.3
+  },
+  {
+   "corredor": "nudo",
+   "corredor_nombre": "L'Hospitalet/El Prat",
+   "municipios": "Hospitalet, Prat de Llobregat",
+   "pct_metro_fgc": 100.0,
+   "lineas_a_bcn": 5,
+   "bus_a_bcn": 6.4,
+   "carga": 5.8,
+   "bus_local": 22.4,
+   "viajes_a_bcn": 6.2
+  },
+  {
+   "corredor": "control",
+   "corredor_nombre": "Control",
+   "municipios": "Sant Boi de Llobregat, Santa Coloma de Gramenet, Esplugues, Sant Just Desvern",
+   "pct_metro_fgc": null,
+   "lineas_a_bcn": 7,
+   "bus_a_bcn": 23.8,
+   "carga": 3.1,
+   "bus_local": 13.9,
+   "viajes_a_bcn": 10.0
+  }
+ ],
+ "incidencias_registro": [
+  {
+   "linea": "R1",
+   "incidencias": 23,
+   "viajeros_afectados": 513983
+  },
+  {
+   "linea": "R2",
+   "incidencias": 30,
+   "viajeros_afectados": 647346
+  },
+  {
+   "linea": "R4",
+   "incidencias": 31,
+   "viajeros_afectados": 634849
+  }
+ ]
+}

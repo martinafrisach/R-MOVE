@@ -1,0 +1,124 @@
+{
+  "aviso": "DATOS FICTICIOS. Solo para la demo «R-MOVE en operación» (demo.html). No son resultados del análisis ni datos reales de Rodalies, del AMB, de las concesionarias ni de la Generalitat. Lo que la demo toma del análisis real (municipios, acciones, viajes, efectos por incidencia, alternativas, motorización, bus del AMB y barrios con estación) lo lee de observatorio.json.",
+  "incidencia": {
+    "linea": "R2S",
+    "tipo_escenario": "averia",
+    "tipo": "Avería de infraestructura",
+    "deteccion": "Detectada automáticamente por las cancelaciones de trenes",
+    "duracion_prevista": "6–9 h",
+    "trenes_cancelados": 118,
+    "inicio": "06:42",
+    "tramo": ["71706", "71707"],
+    "minutos_transcurridos": 63,
+    "limite_minutos": 90
+  },
+  "actuaciones": [
+    { "minuto": 0, "titulo": "Detección", "detalle": "Cancelaciones entre Gavà y El Prat de Llobregat." },
+    { "minuto": 2, "titulo": "Alerta", "detalle": "Aviso a la sala de coordinación." },
+    { "minuto": 9, "titulo": "Plan propuesto", "detalle": "R-MOVE propone el plan precalculado para el tramo Gavà – El Prat." },
+    { "minuto": 28, "titulo": "Plan activado", "detalle": "Coordinación activa el plan y avisa a las concesionarias." },
+    { "minuto": 49, "titulo": "Primer bus", "detalle": "Primer bus de refuerzo en la estación de Gavà." },
+    { "minuto": 56, "titulo": "Aviso de saturación", "detalle": "La exprés más cargada pasa del 110 %: se propone desviar 2 buses de refuerzo." }
+  ],
+  "indicadores_dia_d": {
+    "caida_validaciones_tramo": -46,
+    "ocupacion_expres": 96,
+    "lineas_saturadas": 4,
+    "trafico_accesos": 17,
+    "accesos": "C-32, 7–9 h"
+  },
+  "validaciones_estacion": {
+    "71700": -41, "71701": -38, "71703": -52, "71705": -44, "71704": -40,
+    "71708": 6, "71801": -12, "71802": -9, "79400": -7, "71604": -35, "71603": -33, "71602": -30, "71601": -31, "71600": -22
+  },
+  "flota": [
+    { "operador": "Concesionaria del Baix Llobregat", "estado": "Asignados al plan", "buses": 8, "situacion": "6 en ruta", "nivel": "ok" },
+    { "operador": "Concesionaria del Garraf", "estado": "Asignados al plan", "buses": 6, "situacion": "Llegan a las 07:55", "nivel": "media" },
+    { "operador": "Concesionaria del Barcelonès", "estado": "Disponibles, sin asignar", "buses": 9, "situacion": "Libres en 30 min", "nivel": "" }
+  ],
+  "expres_tiempo_real": [
+    { "linea": "X80", "ocupacion": 118, "frecuencia_min": 6 },
+    { "linea": "L94", "ocupacion": 109, "frecuencia_min": 8 },
+    { "linea": "X95", "ocupacion": 102, "frecuencia_min": 10 },
+    { "linea": "X97", "ocupacion": 84, "frecuencia_min": 12 },
+    { "linea": "X86", "ocupacion": 71, "frecuencia_min": 15 }
+  ],
+  "reparto_viajeros": {
+    "nota": "Reparto de los viajeros que sí viajan; «No viajan» sale del efecto del análisis para el escenario.",
+    "modos": [
+      { "modo": "Bus interurbano y AMB", "peso": 47 },
+      { "modo": "Coche", "peso": 26 },
+      { "modo": "Metro o FGC", "peso": 10 },
+      { "modo": "Teletrabajo o cambio de hora", "peso": 17 }
+    ]
+  },
+  "reglas_plan": {
+    "plazas_bus": 55,
+    "parte_en_punta": 0.35,
+    "vueltas_en_punta": 2,
+    "sustitucion": { "frecuencia_min": 6, "buses": 9 },
+    "lanzadera": { "frecuencia_min": 12 },
+    "refuerzo": { "frecuencia_min": 8 },
+    "expres": { "frecuencia": "+3–4 exp./h", "buses": 8 }
+  },
+  "perfil_horario": {
+    "horas": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+    "normal": [1, 2, 5, 12, 15, 10, 6, 5, 5, 5, 6, 5, 5, 6, 6, 4, 2, 1],
+    "peso_caida": [0.5, 1, 1.8, 2.2, 2, 1.2, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.7, 0.7, 0.6, 0.5, 0.5]
+  },
+  "estaciones_barrio": {
+    "fuente": "Dato real: barrio de cada estación según el Geoportal del Ajuntament de Barcelona (data/raw/rodalies/bcn_station_neighborhoods.json, el mismo que usa el notebook 04).",
+    "barrios": {
+      "71801": "Sants",
+      "71802": "la Dreta de l'Eixample",
+      "79400": "Sant Pere, Santa Caterina i la Ribera"
+    }
+  },
+  "evaluacion": {
+    "periodos": [
+      {
+        "nombre": "Primer trimestre",
+        "coste_medidas_meur": 58,
+        "lineas": [
+          { "linea": "R1", "incidencias_largas": 14, "horas_afectacion": 61, "viajes_perdidos": 18400, "minutos_primer_bus": 72, "planes_a_tiempo": 79 },
+          { "linea": "R2S", "incidencias_largas": 11, "horas_afectacion": 48, "viajes_perdidos": 15900, "minutos_primer_bus": 58, "planes_a_tiempo": 91 },
+          { "linea": "R2N", "incidencias_largas": 6, "horas_afectacion": 19, "viajes_perdidos": 5200, "minutos_primer_bus": 66, "planes_a_tiempo": 83 },
+          { "linea": "R3", "incidencias_largas": 17, "horas_afectacion": 83, "viajes_perdidos": 12700, "minutos_primer_bus": 94, "planes_a_tiempo": 53 },
+          { "linea": "R4", "incidencias_largas": 15, "horas_afectacion": 70, "viajes_perdidos": 21300, "minutos_primer_bus": 81, "planes_a_tiempo": 67 },
+          { "linea": "R7", "incidencias_largas": 4, "horas_afectacion": 11, "viajes_perdidos": 1900, "minutos_primer_bus": 60, "planes_a_tiempo": 100 }
+        ],
+        "medidas": [
+          { "medida": "Transporte alternativo (buses, refuerzos)", "coste_meur": 14.3, "eur_viaje": 6.1 },
+          { "medida": "Gratuidad temporal de Rodalies", "coste_meur": 32, "eur_viaje": 21.4 },
+          { "medida": "Apertura del peaje de un acceso", "coste_meur": 12, "eur_viaje": 15.8 }
+        ]
+      },
+      {
+        "nombre": "Cuarto trimestre del año anterior",
+        "coste_medidas_meur": 21,
+        "lineas": [
+          { "linea": "R1", "incidencias_largas": 9, "horas_afectacion": 38, "viajes_perdidos": 11200, "minutos_primer_bus": 85, "planes_a_tiempo": 61 },
+          { "linea": "R2S", "incidencias_largas": 7, "horas_afectacion": 29, "viajes_perdidos": 9800, "minutos_primer_bus": 77, "planes_a_tiempo": 71 },
+          { "linea": "R2N", "incidencias_largas": 4, "horas_afectacion": 12, "viajes_perdidos": 3100, "minutos_primer_bus": 88, "planes_a_tiempo": 50 },
+          { "linea": "R3", "incidencias_largas": 12, "horas_afectacion": 57, "viajes_perdidos": 9400, "minutos_primer_bus": 102, "planes_a_tiempo": 42 },
+          { "linea": "R4", "incidencias_largas": 10, "horas_afectacion": 44, "viajes_perdidos": 13900, "minutos_primer_bus": 90, "planes_a_tiempo": 55 },
+          { "linea": "R7", "incidencias_largas": 2, "horas_afectacion": 6, "viajes_perdidos": 900, "minutos_primer_bus": 71, "planes_a_tiempo": 100 }
+        ],
+        "medidas": [
+          { "medida": "Transporte alternativo (buses, refuerzos)", "coste_meur": 8.7, "eur_viaje": 7.4 },
+          { "medida": "Gratuidad temporal de Rodalies", "coste_meur": 12.3, "eur_viaje": 24.9 }
+        ]
+      }
+    ],
+    "decision": "Dónde conviene invertir en alternativas permanentes (carril bus en los accesos, nuevas líneas exprés): en los municipios sin alternativa al tren y con incidencias repetidas.",
+    "recuperacion": {
+      "titulo": "Corte de varias semanas en una línea",
+      "semanas": ["Inicio", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"],
+      "series": [
+        { "nombre": "Dependientes con lanzadera", "valores": [100, 68, 83, 90, 94, 96, 97, 97, 98, 98, 98] },
+        { "nombre": "Dependientes sin lanzadera", "valores": [100, 62, 70, 76, 81, 84, 86, 87, 88, 88, 89] },
+        { "nombre": "Con metro o FGC", "valores": [100, 95, 98, 99, 100, 100, 100, 100, 100, 100, 100] }
+      ]
+    }
+  }
+}

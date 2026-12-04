@@ -7,6 +7,10 @@ Lee los ficheros que ya exporta el análisis (no recalcula ningún modelo):
 Opcional (si existen, el observatorio los muestra; los genera el notebook 05):
   - data/processed/rmove/observatorio/vulnerabilidad.json          (motorización y renta por municipio)
   - data/processed/rmove/observatorio/vulnerabilidad_resumen.json  (modelo, robustez y terciles)
+Opcional (lo genera el notebook 06):
+  - data/processed/rmove/observatorio/bus_cambio_medio.json        (cambio de medio al bus del AMB: Gavà, Montcada,
+                                                                    días de caos, tendencia del R2 Sud y corredores)
+  Si existe, se copia tal cual en "bus" (sin recalcular nada) y "hay_bus" es true.
 
 Salida: data/processed/rmove/observatorio/observatorio.json
 
@@ -58,6 +62,41 @@ def requerir(condicion, mensaje):
 def coef(efecto, ic_inf, ic_sup, p, observado=True, fuente=""):
     return {"efecto": num(efecto), "ic_inf": num(ic_inf), "ic_sup": num(ic_sup),
             "p": num(p, 4), "observado": observado, "fuente": fuente}
+
+
+BUS_CLAVES = {
+    "gava": ("periodo", "grupos", "lineas", "serie_diaria", "vs_antes", "vs_despues", "persistencia",
+             "persistencia_exceso", "rescate"),
+    "montcada": ("periodo", "metodo_principal", "comparacion_anios"),
+    "tendencia_r2s": ("demanda", "indice_mensual", "oferta_y_demanda_expres", "cambios_oferta", "carga_grupo",
+                      "carga_lineas", "viajes"),
+}
+LIMITACIONES_BUS = [
+    "Bus (notebook 06): son validaciones, no viajeros (un transbordo bus-bus cuenta dos veces), y solo del bus de "
+    "gestión indirecta del AMB: no están TMB ni el bus interurbano de la Generalitat.",
+    "Bus: en el Barcelonès Nord hay validaciones desplazadas (se cargan otro día) que dejan sin datos válidos el "
+    "corredor de la R1 en días clave.",
+    "Bus: un solo corte largo analizable (Gavà, 2023) y cuatro corredores para comparar: es una comparación descriptiva.",
+    "Bus: asociación, no causalidad. Sin datos de viajeros de Rodalies no se puede descartar que parte del cambio al "
+    "bus venga del coche.",
+]
+
+
+def leer_bus():
+    """Resultados del notebook 06 para el navegador, o None si no se ha ejecutado."""
+    path = DATA / "observatorio" / "bus_cambio_medio.json"
+    if not path.exists():
+        return None
+    bus = json.loads(path.read_text(encoding="utf-8"))
+    for bloque, claves in BUS_CLAVES.items():
+        requerir(bloque in bus, f"bus_cambio_medio.json no trae '{bloque}': vuelve a ejecutar el notebook 06 (B.4)")
+        for k in claves:
+            requerir(k in bus[bloque], f"bus_cambio_medio.json no trae '{bloque}.{k}': vuelve a ejecutar el notebook 06")
+    for k in ("dias_caos", "corredores", "incidencias_registro", "ruido_diario"):
+        requerir(k in bus, f"bus_cambio_medio.json no trae '{k}': vuelve a ejecutar el notebook 06")
+    requerir(any(g["corredor"] == "R2S" and g["tipo"] == "a Barcelona" for g in bus["gava"]["grupos"]),
+             "bus_cambio_medio.json: falta el grupo «R2 Sud · a Barcelona» en gava.grupos")
+    return bus
 
 
 def main():
@@ -183,6 +222,8 @@ def main():
     for i, m in enumerate(orden, 1):
         m["rango_vulnerabilidad"] = i
 
+    bus = leer_bus()
+
     # ------------------------------------------------------------------ resto (relato y laboratorio)
     incidencias = []
     for i in inc.values():
@@ -223,14 +264,17 @@ def main():
         "limitaciones": res["limitaciones"] + ([
             "Motorización y renta: asociación entre 62 municipios, no causalidad. Los turismos se registran en el domicilio "
             "del titular (algunas flotas de empresa) y no sabemos qué parte de cada municipio viaja en tren."
-        ] if vuln_resumen else []),
+        ] if vuln_resumen else []) + (LIMITACIONES_BUS if bus else []),
         "hay_vulnerabilidad": bool(vulnerabilidad),
         "vulnerabilidad_resumen": vuln_resumen,
+        "hay_bus": bus is not None,
+        "bus": bus,
     }
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
     SALIDA.write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK · {SALIDA.relative_to(RAIZ)} · {len(municipios)} municipios · {len(tipos)} escenarios · "
-          f"{len(incidencias)} días de caos · {len(averias)} averías de una línea")
+          f"{len(incidencias)} días de caos · {len(averias)} averías de una línea · "
+          f"{'con' if bus else 'sin'} cambio de medio al bus")
 
 
 if __name__ == "__main__":

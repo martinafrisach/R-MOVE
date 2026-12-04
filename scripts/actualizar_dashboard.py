@@ -2,7 +2,9 @@
 
 Hace, en orden:
   1. Comprueba que están los datos de cada notebook y lo ejecuta, guardándolo ya ejecutado. Por defecto: 03 (municipios),
-     04 (barrios) y 05 (vulnerabilidad); con --desde 01, también 01 (preparación de datos) y 02 (exploración).
+     04 (barrios), 05 (vulnerabilidad) y 06 (cambio de medio al bus); con --desde 01, también 01 (preparación de
+     datos) y 02 (exploración). El 06 es opcional: si faltan sus datos del AMB, se salta con un aviso y el
+     dashboard se genera con el último bus_cambio_medio.json que haya (o sin el cambio de medio).
   2. Comprueba que cada notebook ha regenerado sus ficheros exportados en esta ejecución.
   3. Genera data/processed/rmove/observatorio/observatorio.json (src/dashboard-v2/build_observatorio.py).
   4. Valida el dashboard (sintaxis del JS si hay Node y build_pages.py --check).
@@ -12,7 +14,7 @@ No hace commit, push ni despliegue: revisa el dashboard en local y publícalo t�
 
 Uso (desde la raíz del repositorio, con el entorno del proyecto activado):
     python scripts/actualizar_dashboard.py --desde 01      # todo el análisis, de principio a fin
-    python scripts/actualizar_dashboard.py                 # notebooks 03, 04 y 05 (los que alimentan el dashboard)
+    python scripts/actualizar_dashboard.py                 # notebooks 03 a 06 (los que alimentan el dashboard)
     python scripts/actualizar_dashboard.py --desde 04      # a partir del notebook 04 (el 03 ya está al día)
     python scripts/actualizar_dashboard.py --solo-dashboard  # sin ejecutar notebooks: solo pasos 3–5
 Después, para verlo:  python -m http.server 8000   →   http://localhost:8000/src/dashboard-v2/
@@ -50,6 +52,7 @@ PASOS = [
     ("04", NB / "04_impacto_barrios.ipynb", [RM / "resultados" / "barrios_resultados.json"]),
     ("05", NB / "05_vulnerabilidad_motorizacion_renta.ipynb", [RM / "observatorio" / "vulnerabilidad.json",
                                      RM / "observatorio" / "vulnerabilidad_resumen.json"]),
+    ("06", NB / "06_cambio_medio_bus.ipynb", [RM / "observatorio" / "bus_cambio_medio.json"]),
 ]
 
 
@@ -140,6 +143,12 @@ def resumen(antes):
         if b["sentido"] == "ida":
             x = ant_b.get((b["caso"], "ida"))
             filas.append((f"Barrios · {b['caso']} · con estación", b["con_estacion"], x["con_estacion"] if x else None))
+    ant_bus = {(g["corredor"], g["tipo"]): g for g in ((antes or {}).get("bus") or {}).get("gava", {}).get("grupos", [])}
+    for g in ((d.get("bus") or {}).get("gava", {}).get("grupos", [])):
+        if g["tipo"] == "a Barcelona":
+            x = ant_bus.get((g["corredor"], g["tipo"]))
+            filas.append((f"Bus AMB (validaciones) · corte de Gavà · {g['corredor_nombre']}", g["efecto"],
+                          x["efecto"] if x else None))
 
     print(f"\n{'Resultado':<62}{'ahora':>9}{'antes':>9}")
     cambios = 0
@@ -179,6 +188,13 @@ def main():
             if falta and clave == "01" and (RAIZ / "data/processed/telefonica/movilidad_municipios.parquet").exists():
                 print("· No están los CSV originales de Telefónica, pero sí movilidad_municipios.parquet:"
                       " se salta el 01 (calidad de los datos) y se sigue con el parquet.")
+                continue
+            if falta and clave == "06":
+                print("· Faltan los datos del bus del AMB (ver data/README.md):")
+                for f in falta:
+                    print(f"   - {f}")
+                print("  Se salta el 06 (cambio de medio al bus): el dashboard usará el último bus_cambio_medio.json"
+                      " que haya o, si no hay ninguno, se generará sin esa parte.")
                 continue
             if falta:
                 print("✗ Faltan datos para este notebook (ver data/README.md):")

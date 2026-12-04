@@ -84,6 +84,12 @@
       const up = o.band.hi.map((v, i) => `${x(i)},${y(v)}`), dn = o.band.lo.map((v, i) => `${x(i)},${y(v)}`).reverse();
       s += `<polygon class="fade" points="${up.concat(dn).join(' ')}" fill="${css('--neutral')}" opacity=".35"/>`;
     }
+    // Franjas sombreadas (p. ej., los días de un corte): [{ i0, i1, label }]
+    (o.zonas || []).forEach((z) => {
+      const w = (W - L - R) / Math.max(xs.length - 1, 1), x0 = Math.max(L, x(z.i0) - w / 2), x1 = Math.min(W - R, x(z.i1) + w / 2);
+      s += `<rect class="fade" x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="${css('--brand')}" fill-opacity=".12"/>` +
+        (z.label ? `<text class="lbl fade" x="${(x0 + x1) / 2}" y="${T + 14}" text-anchor="middle">${esc(z.label)}</text>` : '');
+    });
     (o.marks || []).forEach((i) => { s += `<line class="fade" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="${css('--brand')}" stroke-dasharray="3 3"/>`; });
     series.forEach((se) => {
       let d = '', pen = false;
@@ -235,6 +241,54 @@
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+  // ------------------------------------------------------------------ cambio de medio al bus (notebook 06)
+  /* Solo existe si build_observatorio.py encontró bus_cambio_medio.json (D.hay_bus). Los resultados del bus solo
+   * se muestran donde se han medido: el corredor de la R2 Sud (Castelldefels, Gavà y Viladecans). */
+  const hayBus = () => !!(D && D.hay_bus && D.bus);
+  const esExpres = (l) => /^X/.test(l);
+  const COL_EXPRES = 'var(--c5)', COL_CONV = 'color-mix(in srgb,var(--c5) 42%,var(--surface))';
+  const busGrupo = (filas, corredor, tipo = 'a Barcelona') => filas.find((g) => g.corredor === corredor && g.tipo === tipo);
+  const busCorredor = (id = 'R2S') => D.bus.corredores.find((c) => c.corredor === id);
+  /* Municipios del corredor R2 Sud según el notebook 06, con sus datos del observatorio */
+  const busMunicipios = () => { const c = busCorredor(); const n = c ? c.municipios.split(/,\s*/) : []; return D.municipios.filter((m) => n.includes(m.nombre)); };
+  const busCodigos = () => new Set(busMunicipios().map((m) => m.codigo));
+  const listaY = (xs) => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs.join('');
+  const rangoFechas = ([a, b]) => {
+    const [ya, ma, da] = a.split('-'), [yb, mb, db] = b.split('-');
+    if (ya === yb && ma === mb) return `Del ${+da} al ${+db} de ${MESES[+ma - 1]} de ${ya}`;
+    return `Del ${fechaLarga(a)} al ${fechaLarga(b)}`;
+  };
+  const tituloGava = () => { const g = D.bus.gava, a = (D.averias || []).find((x) => x.fecha === g.periodo[0]); return a ? a.titulo : 'Corte de la R2 Sud'; };
+  const tipBusLinea = (l) => `<b>${esc(l.linea)}</b> · ${esc(l.municipio)}${esExpres(l.linea) ? ' · exprés' : ''}<br>${pct(l.efecto)} [${pct(l.ic_inf)}, ${pct(l.ic_sup)}] · ${pval(l.p)}<br>Un día normal: ${nf(l.validaciones_normales)} validaciones` +
+    (l.extra_dia != null ? `<br>Durante el corte: unas ${nf(l.extra_dia)} más al día` : '');
+  /* Barras horizontales de las líneas a Barcelona (de 0 a la derecha), exprés en color pleno */
+  function barrasLineasBus(lineas) {
+    const mx = Math.max(...lineas.map((l) => Math.abs(l.efecto)));
+    return lineas.map((l) => `<div class="bar-row" data-tip="${esc(tipBusLinea(l))}"><span>${esc(l.linea)} <small>${esc(l.municipio)}</small></span><span class="track"><i style="width:${Math.abs(l.efecto) / mx * 100}%;background:${esExpres(l.linea) ? COL_EXPRES : COL_CONV}"></i></span><b>${pct(l.efecto)}</b></div>`).join('');
+  }
+  const leyendaExpres = () => `<p class="ley-inline muted small"><span><span class="sw" style="background:${COL_EXPRES}"></span>Exprés</span><span><span class="sw" style="background:${COL_CONV}"></span>Convencionales</span></p>`;
+  /* Pares de barras (corredor frente a control) con el cero marcado: admite valores negativos */
+  function barrasPares(pares, nombres = ['R2 Sud', 'Control']) {
+    const vals = pares.flatMap((p) => [p.a, p.b]), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = hi - lo || 1, z = -lo / span * 100;
+    const fila = (lab, v, col, t) => `<div class="bar-row" data-tip="${esc(t)}"><span>${esc(lab)}</span><span class="track"><i class="cero" style="left:${z}%"></i><i class="${v < 0 ? 'neg' : ''}" style="left:${v < 0 ? z + v / span * 100 : z}%;width:${Math.abs(v) / span * 100}%;background:${col}"></i></span><b>${pct(v, 0)}</b></div>`;
+    return pares.map((p) => `<div class="par"><p class="par-t">${p.t}</p>${fila(nombres[0], p.a, COL_EXPRES, p.tipA)}${fila(nombres[1], p.b, 'var(--neutral)', p.tipB)}</div>`).join('');
+  }
+  /* Tendencia del corredor R2 Sud frente al control: bus a Barcelona, carga por expedición y viajes totales */
+  function paresTendencia() {
+    const T = D.bus.tendencia_r2s;
+    const dr = busGrupo(T.demanda, 'R2S'), dc = busGrupo(T.demanda, 'control');
+    const cr = T.carga_grupo.find((g) => g.grupo.startsWith('R2 Sud')), cc = T.carga_grupo.find((g) => g.grupo.startsWith('Control'));
+    const vr = T.viajes.find((v) => v.grupo === 'R2 Sud' && v.municipio === 'Total'), vc = T.viajes.find((v) => v.grupo === 'Control' && v.municipio === 'Total');
+    const tDem = (g, n) => `<b>${n} · bus a Barcelona</b><br>${nf(g.lineas)} líneas · ${nf(g.validaciones_2023)} validaciones al día en 2023<br>2024: ${pct(g.cambio_2024)} · 2025: ${pct(g.cambio_2025)}`;
+    const tCar = (g) => `<b>${esc(g.grupo)}</b><br>Validaciones por expedición: ${nf(g['2023'], 1)} (2023) → ${nf(g['2024'], 1)} (2024) → ${nf(g['2025'], 1)} (2025)`;
+    const tVia = (g, n) => `<b>${n} · viajes a Barcelona</b><br>En cualquier medio (Telefónica): ${nf(g.viajes_2023)} al día en 2023<br>2024: ${pct(g.cambio_2024)} · 2025: ${pct(g.cambio_2025)}`;
+    return { dr, dc, cr, cc, vr, vc, pares: [
+      { t: 'Validaciones del bus a Barcelona', a: dr.cambio_2025, b: dc.cambio_2025, tipA: tDem(dr, 'R2 Sud'), tipB: tDem(dc, 'Control') },
+      { t: 'Validaciones por bus (expedición)', a: cr.cambio, b: cc.cambio, tipA: tCar(cr), tipB: tCar(cc) },
+      { t: 'Viajes a Barcelona en cualquier medio', a: vr.cambio_2025, b: vc.cambio_2025, tipA: tVia(vr, 'R2 Sud'), tipB: tVia(vc, 'Control') },
+    ] };
+  }
+
   // ------------------------------------------------------------------ 1 · RELATO
   /* Mapa coroplético a pantalla completa (límites municipales del ICGC, sin teselas) con tarjetas
    * que pasan por encima. Cada paso recolorea los municipios con una transición suave, cambia el
@@ -314,6 +368,35 @@
       $('r-coche-nota').textContent = `Efecto medio en los días de caos. A igual distancia y alternativa, cada 100 turismos más por 1.000 habitantes son ${nf(mot.coef_pp, 1)} puntos menos de caída. La renta, en conjunto, no marca diferencias.`;
       $('r-coche').hidden = false;
       $('r-pendiente').hidden = true;
+    }
+
+    if (!hayBus()) { $('r-paso-bus').remove(); $('r-paso-tendencia').remove(); }
+    else {
+      const G = D.bus.gava, g = busGrupo(G.grupos, 'R2S'), r = G.rescate, munis = busMunicipios().map((m) => m.nombre);
+      $('r-bus-ey').textContent = `${rangoFechas(G.periodo)} · ${tituloGava()}`;
+      $('r-bus').textContent = pct(g.efecto);
+      $('r-bus').closest('.big-stat').setAttribute('data-tip', `<b>R2 Sud · a Barcelona</b><br>${pct(g.efecto)} [${pct(g.ic_inf)}, ${pct(g.ic_sup)}] · ${pval(g.p)}<br>${nf(g.dias)} laborables de corte`);
+      $('r-bus-txt').textContent = `validaciones del bus del AMB de ${listaY(munis)} a Barcelona durante el corte`;
+      const lin = G.lineas.filter((l) => l.tipo === 'a Barcelona').sort((a, b) => b.efecto - a.efecto);
+      $('r-bus-lineas').innerHTML = barrasLineasBus(lin);
+      $('r-bus-lineas').insertAdjacentHTML('afterend', leyendaExpres());
+      $('r-bus-p').innerHTML = `Las exprés tenían los mismos buses que antes: era demanda. Unas <strong>${nf(r.validaciones_extra_dia)}</strong> validaciones más al día ` +
+        `frente a ${nf(r.viajeros_afectados)} viajeros afectados: el bus absorbió como mucho <strong>1 de cada ${Math.round(100 / r.tasa_max)}</strong> (${nf(r.tasa_max, 0)} %).` +
+        ' <span class="muted">Son validaciones (no viajeros) del bus de gestión indirecta del AMB, sin TMB.</span>';
+      const tg = tituloGava();
+      $('r-dura-bus').innerHTML = `<strong>Pero cuando el corte dura semanas, parte de la gente no vuelve.</strong> Tras el ${esc(tg.charAt(0).toLowerCase() + tg.slice(1))}, ` +
+        `el bus del corredor a Barcelona seguía unos <strong>${nf(G.persistencia_exceso, 0)} puntos</strong> por encima de lo que sube cada año en esas fechas.`;
+      $('r-dura-bus').hidden = false;
+      const T = paresTendencia();
+      $('r-tendencia').innerHTML = barrasPares(T.pares);
+      $('r-tendencia-p').innerHTML = 'Entre 2023 y 2025 el bus a Barcelona crece mucho más que en el resto, <strong>cada bus va más lleno</strong> y <strong>no viaja más gente</strong>: ' +
+        'la misma gente usa más el bus. Lo más probable es que venga del tren, aunque sin datos de viajeros de Rodalies no se descarta el coche.';
+      const otros = D.bus.corredores.filter((c) => c.corredor !== 'R2S' && c.corredor !== 'control' && c.pct_metro_fgc != null);
+      const r2s = busCorredor();
+      $('r-tendencia-nota').textContent = (r2s.pct_metro_fgc === 0 ? 'Solo pasa en el corredor donde ningún municipio tiene metro ni FGC. '
+        : `Solo pasa en el corredor con menos metro o FGC (${nf(r2s.pct_metro_fgc, 0)} % de sus municipios). `) +
+        `En ${listaY(otros.map((c, i) => `${c.corredor_nombre} (${nf(c.pct_metro_fgc, 0)} %${i === 0 ? ' de municipios con metro o FGC' : ''})`))} no se ve el patrón completo. ` +
+        'Validaciones del bus del AMB de gestión indirecta, de febrero a junio de 2025 frente a 2023.';
     }
 
     $('r-empezar').addEventListener('click', () => { const sig = document.querySelectorAll('.step')[1]; if (sig) sig.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
@@ -430,6 +513,15 @@
     if (paso === 'huelga') extra = ef([FECHAS.huelga]);
     if (paso === 'anunciada') extra = ef(FECHAS.anunciadas);
     if (paso === 'linea' && story.averia) extra = ef([story.averia.fecha]);
+    if ((paso === 'bus' || paso === 'tendencia') && hayBus() && busCodigos().has(m.codigo)) {
+      if (paso === 'bus') {
+        const ls = D.bus.gava.lineas.filter((l) => l.municipio === m.nombre && l.tipo === 'a Barcelona');
+        extra = ls.map((l) => `<span class="v up">${pct(l.efecto)}</span><span class="muted">${esc(l.linea)}${esExpres(l.linea) ? ' (exprés)' : ''} a Barcelona, durante el corte</span>`).join('');
+      } else {
+        const v = D.bus.tendencia_r2s.viajes.find((x) => x.municipio === m.nombre);
+        if (v) extra = `<span class="v ${v.cambio_2025 < 0 ? 'down' : 'up'}">${pct(v.cambio_2025)}</span><span class="muted">viajes a Barcelona en cualquier medio, 2025 frente a 2023</span>`;
+      }
+    }
     if (paso === 'brecha') extra = `<span class="v">${cap(m.alternativa ? m.alternativa.clase : '—')}</span><span class="muted">${m.alternativa && m.alternativa.mejor ? `${cap(ALT_NOMBRE[m.alternativa.mejor])}: ${nf(m.alternativa.t_alt)} min (tren: ${nf(m.alternativa.t_rodalies)} min)` : 'alternativa en transporte público'}</span>${m.vulnerabilidad ? `<span class="muted">${nf(m.vulnerabilidad.motorizacion)} turismos por 1.000 hab. (motorización ${m.vulnerabilidad.nivel_motorizacion})</span>` : ''}`;
     return `<b>${esc(m.nombre)}</b><br>${linea}<br>${extra}`;
   }
@@ -519,7 +611,31 @@
         relleno = () => css('--other');
         leyenda = `<h4>Al día siguiente</h4><p class="note">Días +1 a +3 después del caos: los viajes vuelven a la normalidad (media de los cuatro días).</p>`;
         anno(41.387, 2.170, 'Día +1<small style="color:inherit;opacity:.8">todo vuelve a la normalidad</small>', 'place');
+        if (hayBus()) {
+          const gv = municipio('Gavà') || busMunicipios()[0];
+          if (gv) anno(gv.lat, gv.lon, `<b>+${nf(D.bus.gava.persistencia_exceso, 0)} puntos</b>Bus R2 Sud<small>semanas después del corte</small>`, 'abajo');
+          leyenda += '<p class="note">Excepción: tras un corte de semanas (R2 Sud), parte de la gente se quedó en el bus.</p>';
+        }
         break;
+      case 'bus':
+      case 'tendencia': {
+        const cods = busCodigos(), ms = busMunicipios();
+        relleno = (m) => (cods.has(m.codigo) ? css('--c5') : css('--other'));
+        if (ms.length) {
+          const lat = ms.map((m) => m.lat), lon = ms.map((m) => m.lon);
+          bounds = [[Math.min(...lat, BCN[0]) - 0.07, Math.min(...lon, BCN[1]) - 0.1], [Math.max(...lat, BCN[0]) + 0.07, Math.max(...lon, BCN[1]) + 0.06]];
+          const c = [lat.reduce((x, y) => x + y) / lat.length, lon.reduce((x, y) => x + y) / lon.length];
+          if (paso === 'bus') anno(c[0], c[1], `<b>${pct(busGrupo(D.bus.gava.grupos, 'R2S').efecto, 0)}</b>Bus a Barcelona<small>R2 Sud · durante el corte</small>`);
+          else { const T = paresTendencia(); anno(c[0], c[1], `<b>${pct(T.dr.cambio_2025, 0)}</b>Bus a Barcelona<small>2025 frente a 2023 · control ${pct(T.dc.cambio_2025, 0)}</small>`); }
+        }
+        anno(BCN[0], BCN[1], 'Barcelona', 'place');
+        const nombres = esc(listaY(ms.map((m) => m.nombre)));
+        const ley = (tit, li, nota) => `<h4>${tit}</h4><ul><li><span class="sw" style="background:${css('--c5')}"></span>${li}</li><li><span class="sw" style="background:${css('--other')}"></span>Sin datos de bus analizados</li></ul><p class="note">${nota}</p>`;
+        leyenda = paso === 'bus'
+          ? ley(esc(tituloGava()), `Corredor R2 Sud: ${nombres}`, 'Validaciones del bus del AMB (gestión indirecta) hacia Barcelona durante el corte, frente a un día normal.')
+          : ley('Corredor R2 Sud · 2023–2025', `Sin metro ni FGC: ${nombres}`, 'Validaciones del bus del AMB (gestión indirecta) hacia Barcelona, de febrero a junio de cada año.');
+        break;
+      }
       case 'brecha':
         relleno = (m) => css(ALT_COL[m.alternativa && m.alternativa.clase] || '--other');
         leyenda = `<h4>Alternativa al tren hacia Barcelona</h4><ul>${['sin alternativa', 'débil', 'fuerte'].map((c) => `<li><span class="sw" style="background:${css(ALT_COL[c])}"></span>${cap(c)}</li>`).join('')}</ul><p class="note">Según el tiempo puerta a puerta y la frecuencia del bus interurbano, AMB o FGC (GTFS).</p>`;
@@ -801,6 +917,21 @@
   }
   const NIVEL = { alta: 'Prioridad alta', media: 'Prioridad media', baja: 'Prioridad baja' };
 
+  /* Evidencia observada del bus (notebook 06). Solo en el corredor R2 Sud, donde se ha medido, y solo si el
+   * escenario corta la R2 Sud. No toca el cálculo del simulador: es información para el viajero y el gestor. */
+  const busEnEscenario = (tipo, linea) => hayBus() && (linea === 'R2S' || (tipo.id !== 'averia' && linea === 'todas'));
+  const TIP_OBSERVADO = 'Medido con las validaciones del bus del AMB en el incendio de Gavà (notebook 06), no estimado por el simulador.';
+  function notaBusMunicipio(m) {
+    const G = D.bus.gava, g = busGrupo(G.grupos, 'R2S'), R = G.rescate;
+    const exp = G.lineas.filter((l) => l.tipo === 'a Barcelona' && esExpres(l.linea)).sort((a, b) => b.efecto - a.efecto).map((l) => l.linea);
+    const suyas = G.lineas.filter((l) => l.tipo === 'a Barcelona' && l.municipio === m.nombre).sort((a, b) => b.efecto - a.efecto);
+    return `<div class="pp-bus"><span class="ric bus">${ICON.bus}</span><div>
+        <b>Bus exprés AMB</b> <small>(${esc(exp.slice(0, 3).join(', '))}…)</small> <em class="obs" data-tip="${esc(TIP_OBSERVADO)}">Observado</em>
+        <p>En el ${esc(tituloGava().charAt(0).toLowerCase() + tituloGava().slice(1))} (${fecha(G.periodo[0]).slice(-4)}), el bus del corredor a Barcelona tuvo un <strong>${pct(g.efecto)}</strong> de validaciones: unas <strong>${nf(R.validaciones_extra_dia)}</strong> más al día con los mismos buses.</p>
+        ${suyas.length ? `<p class="small">Desde ${esc(m.nombre)}: ${suyas.map((l) => `<span data-tip="${esc(tipBusLinea(l))}">${esc(l.linea)} ${pct(l.efecto)}</span>`).join(' · ')}</p>` : ''}
+      </div></div>`;
+  }
+
   function opcionesRuta(m, tipo, linea) {
     const a = m.alternativa || {};
     const afectado = tipo.id === 'averia' ? m.lineas.includes(linea) : (linea === 'todas' || m.lineas.includes(linea));
@@ -894,6 +1025,13 @@
     prio.sort((a, b) => orden[a.acc.nivel] - orden[b.acc.nivel] || a.perdidos - b.perdidos);
     const top = prio.slice(0, 6), mx = Math.max(...top.map((f) => -f.perdidos), 1);
     const sinAlt = prio.filter((f) => f.acc.nivel === 'alta'), perdSinAlt = Math.max(-sinAlt.reduce((s, f) => s + f.perdidos, 0), 0);
+    // Corredor R2 Sud (notebook 06): las exprés ya van más llenas que antes; si el escenario corta la R2 Sud, reforzarlas
+    const conBus = busEnEscenario(r.tipo, sim.linea), codsBus = conBus ? busCodigos() : new Set();
+    const cargaBus = conBus ? D.bus.tendencia_r2s.carga_grupo.find((g) => g.grupo.startsWith('R2 Sud')) : null;
+    const aniosCarga = cargaBus ? Object.keys(cargaBus).filter((k) => /^\d{4}$/.test(k)).sort() : [];
+    const [a0, a1] = [aniosCarga[0], aniosCarga[aniosCarga.length - 1]];
+    const accBus = cargaBus ? `Reforzar las exprés del corredor: ya van un ${nf(cargaBus.cambio, 0)} % más llenas que en ${a0}` : '';
+    const tipBus = cargaBus ? `<b>Observado</b> (bus del AMB, notebook 06)<br>Validaciones por expedición en el bus del R2 Sud a Barcelona: ${nf(cargaBus[a0], 1)} en ${a0} → ${nf(cargaBus[a1], 1)} en ${a1}` : '';
     return `<div class="pp-impact"><strong>${rango(perd)}</strong><span>viajes menos a Barcelona${sim.dur > 1 ? ` en ${sim.dur} días` : ' el primer día'}</span></div>
       <div class="pp-sub">Vuelve a la normalidad ${sim.dur > 1 ? 'en pocos días' : 'al día siguiente'} ${avisos}</div>
       <div class="pp-kpis">
@@ -904,9 +1042,10 @@
       <h3 class="pp-h">Dónde actuar primero</h3>
       <ol class="pp-prio">${top.map((f, i) => `<li><button type="button" data-mun="${f.m.codigo}">
           <span class="n">${i + 1}</span>
-          <span class="nm"><b>${esc(f.m.nombre)}</b> ${chipLinea(f.m.lineas_clave.split('+')[0])}<em class="acc ${f.acc.nivel}">${esc(f.acc.txt)}</em></span>
+          <span class="nm"><b>${esc(f.m.nombre)}</b> ${chipLinea(f.m.lineas_clave.split('+')[0])}<em class="acc ${f.acc.nivel}">${esc(f.acc.txt)}</em>${codsBus.has(f.m.codigo) ? `<em class="acc bus" data-tip="${esc(tipBus)}">+ exprés AMB</em>` : ''}</span>
           <span class="vl"><b>${nf(-f.perdidos)}</b><small>viajes menos</small><span class="bar"><i style="width:${-f.perdidos / mx * 100}%;background:${colClase(claseDe(f.c.efecto))}"></i></span></span></button></li>`).join('') || '<li class="muted small">Ningún municipio dependiente afectado.</li>'}</ol>
       <p class="muted small">Primero los municipios sin alternativa; dentro de cada grupo, los que pierden más viajes. La acción sale del hallazgo principal: solo cae quien no tiene alternativa al tren.</p>
+      ${cargaBus ? `<div class="pp-accion media pp-accion-bus"><small>Corredor R2 Sud · ${esc(listaY(busMunicipios().map((x) => x.nombre)))} <em class="obs" data-tip="${esc(TIP_OBSERVADO)}">Observado</em></small><b>${esc(accBus)}</b><span>En el incendio de Gavà la gente se pasó a estas líneas sin que hubiera más buses; desde entonces, cada expedición lleva más viajeros (control: ${pct(D.bus.tendencia_r2s.carga_grupo.find((g) => g.grupo.startsWith('Control')).cambio, 0)}).</span></div>` : ''}
       <div class="pp-actions">
         <button type="button" class="btn-s" id="sim-csv">${ICON.descarga}Descargar plan (CSV)</button>
         <button type="button" class="btn-s ghost" id="sim-copiar">${ICON.enlace}<span>Copiar enlace</span></button>
@@ -928,6 +1067,7 @@
           <span class="ric ${x.id}">${ICON[x.icon]}</span>
           <span class="rbody"><b>${esc(x.titulo)}</b><small>${esc(x.sub)}</small>${x.estado[1] ? `<em class="st ${x.estado[0]}">${esc(x.estado[1])}</em>` : ''}</span>
           <span class="rtime">${x.min != null ? `<strong>${nf(x.min)}</strong> min` : ''}${x.rec ? '<i class="rec">Recomendada</i>' : ''}</span></button>`).join('')}</div>
+      ${o.afectado && busEnEscenario(tipo, sim.linea) && busCodigos().has(m.codigo) ? notaBusMunicipio(m) : ''}
       <p class="pp-hint">${o.afectado ? (sim.dur > 1 ? 'La gente se adapta en pocos días: el efecto se diluye.' : 'Al día siguiente, todo vuelve a la normalidad.') : 'Sus líneas funcionan: el impacto llega por la congestión del resto de la red.'}</p>`;
   }
 
@@ -1046,8 +1186,13 @@
 
   // ------------------------------------------------------------------ 4 · LABORATORIO
   let labListo = false, labMap = null;
-  function initLaboratorio() {
-    if (labListo) { labMap && labMap.refrescar(); return; } labListo = true;
+  /* Abre la subpestaña pedida en el enlace (#laboratorio/bus, #laboratorio/metodo…), si existe */
+  function irSubpestana(sub) {
+    const b = sub && document.querySelector(`#lab-nav [data-lab="${CSS.escape(sub)}"]`);
+    if (b && !b.classList.contains('active')) b.click();
+  }
+  function initLaboratorio(sub) {
+    if (labListo) { labMap && labMap.refrescar(); busMap && busMap.refrescar(); irSubpestana(sub); return; } labListo = true;
     $('lab-nav').addEventListener('click', (e) => {
       const b = e.target.closest('[data-lab]'); if (!b) return;
       const botones = [...document.querySelectorAll('#lab-nav button')], antes = botones.findIndex((x) => x.classList.contains('active'));
@@ -1062,8 +1207,12 @@
       });
       if (b.dataset.lab === 'validacion') { pintarValidacion(); revelar($('lab-validacion')); }
       if (b.dataset.lab === 'factores') { pintarFactores(); revelar($('lab-factores')); }
+      if (b.dataset.lab === 'bus') { pintarBus(); revelar($('lab-bus')); }
+      // Enlace directo a la subpestaña (#laboratorio/bus); «Casos» es la de entrada
+      history.replaceState(null, '', '#laboratorio' + (b.dataset.lab === 'casos' ? '' : '/' + b.dataset.lab));
       seguirLab();
     });
+    if (!hayBus()) { $('lab-bus').remove(); document.querySelector('#lab-nav [data-lab="bus"]').remove(); }
     // Casos: línea de tiempo
     $('lab-casos').innerHTML = `<div class="timeline">
         <div class="tl-cards" role="tablist" aria-label="Casos">${CASOS().map((i, k) => ({ i, k })).sort((a, b) => a.i.fecha.localeCompare(b.i.fecha)).map(({ i, k }) => `<button class="tl-card ${k ? '' : 'active'}" data-i="${k}" role="tab"><small>${fecha(i.fecha)} · ${esc(i.tipo)}</small><b>${esc(i.titulo)}</b><span class="${i.perdidos.efecto_pct < 0 ? 'down' : ''}">${pct(i.perdidos.efecto_pct)} en ${i.linea_nombre ? 'la ' + esc(i.linea_nombre) : 'dependientes'}</span></button>`).join('')}</div></div>
@@ -1077,8 +1226,7 @@
     pintarMetodo();
     // Tras cambiar de tema (recarga), volver a la subpestaña en la que se estaba
     let volver = null; try { volver = sessionStorage.getItem('rmove-lab'); sessionStorage.removeItem('rmove-lab'); } catch (e) {}
-    const bv = volver && document.querySelector(`#lab-nav [data-lab="${volver}"]`);
-    if (bv && !bv.classList.contains('active')) bv.click();
+    irSubpestana(volver || sub);
   }
 
   /* Casos del Laboratorio: días de caos y, al final, averías de una sola línea (sección 4.6 del notebook 03).
@@ -1443,6 +1591,256 @@
         </div>` })}`;
   }
 
+  /* ------------------------------------------------------------------ Laboratorio · Cambio de medio (notebook 06)
+   * Validaciones del bus de gestión indirecta del AMB: Gavà, Montcada y huelgas, tendencia del R2 Sud y corredores.
+   * Solo si hay datos (D.hay_bus). Todas las cifras salen de D.bus. */
+  /* Mezcla de dos colores hex (los atributos fill del SVG no admiten color-mix) */
+  const mezcla = (a, b, t) => {
+    const h = (c) => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map((x) => x + x).join(''); return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)); };
+    const A = h(a), B = h(b);
+    if (A.concat(B).some(isNaN)) return a;
+    return '#' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+  };
+  const colLinea = (l) => (esExpres(l) ? css('--c5') : mezcla(css('--c5'), css('--surface'), 0.5));
+  const nomGrupoBus = (g) => `${g.corredor_nombre} · ${g.tipo}`;
+  const mesCorto = (m) => { const [y, mm] = m.split('-'); return `${MESES[+mm - 1].slice(0, 3)} ${y.slice(2)}`; };
+  const mesLargo = (m) => { const [y, mm] = m.split('-'); return `${MESES[+mm - 1]} de ${y}`; };
+  const mesISO = (m) => { const [mm, y] = m.split('/'); return `${y}-${mm}`; };   // «11/2023» → «2023-11»
+
+  /* Barra apilada: validaciones extra de cada línea dentro del total de viajeros afectados */
+  function apilada(el, partes, total, o = {}) {
+    const W = ancho(el), L = 4, R = 4, y0 = 46, bh = 46, H = y0 + bh + 56;
+    const x = (v) => L + v / total * (W - L - R);
+    const suma = partes.reduce((s, p) => s + p.v, 0);
+    let s = `<svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Barra apilada')}">`, acc = 0;
+    s += `<rect class="fade" x="${x(0)}" y="${y0}" width="${x(total) - x(0)}" height="${bh}" rx="6" fill="${css('--neutral')}" fill-opacity=".35" data-tip="${esc(o.tipResto || '')}"/>`;
+    partes.forEach((p, k) => {
+      const a = x(acc), b = x(acc + p.v); acc += p.v;
+      s += `<rect class="fade" style="--k:${k}" x="${a}" y="${y0}" width="${Math.max(b - a - 1, 1)}" height="${bh}" fill="${p.color}" data-tip="${esc(p.tip)}"/>`;
+      if (b - a > 34) s += `<text class="lbl fade" style="--k:${k}" x="${(a + b) / 2}" y="${y0 + bh / 2 + 4}" text-anchor="middle" fill="${esExpres(p.label) ? css('--t5') : css('--ink')}">${esc(p.label)}</text>`;
+    });
+    // Corchete sobre la parte del bus y etiqueta del resto
+    s += `<g class="fade" style="--k:${partes.length}"><path d="M${x(0)},${y0 - 8} V${y0 - 14} H${x(suma)} V${y0 - 8}" fill="none" stroke="${css('--ink-2')}"/>` +
+      `<text class="lbl" x="${x(0)}" y="${y0 - 22}">${esc(o.etiquetaBus || '')}</text>` +
+      `<text class="lbl" x="${x(total)}" y="${y0 - 22}" text-anchor="end">${esc(o.etiquetaResto || '')}</text></g>`;
+    s += `<text x="${x(0)}" y="${y0 + bh + 20}">0</text><text x="${x(suma)}" y="${y0 + bh + 20}" text-anchor="middle">${nf(suma)}</text><text x="${x(total)}" y="${y0 + bh + 20}" text-anchor="end">${nf(total)}</text>`;
+    s += `<text x="${x(total)}" y="${y0 + bh + 40}" text-anchor="end">${esc(o.pie || '')}</text>`;
+    el.innerHTML = s + '</svg>';
+    animar(el);
+  }
+
+  let busListo = false, busMap = null;
+  function pintarBus() {
+    if (busListo) { busMap && busMap.refrescar(); return; } busListo = true;
+    const B = D.bus, G = B.gava, T = B.tendencia_r2s, P = paresTendencia(), R = G.rescate;
+    const g0 = busGrupo(G.grupos, 'R2S');
+    const lin = G.lineas.filter((l) => l.tipo === 'a Barcelona').sort((a, b) => b.efecto - a.efecto);
+    const loc = G.lineas.filter((l) => l.tipo === 'local').sort((a, b) => b.efecto - a.efecto);
+    const top = lin[0], conv = lin.filter((l) => !esExpres(l.linea));
+    const locNeg = loc.filter((l) => l.p < 0.05 && l.efecto < 0);
+    const otrosSig = G.grupos.filter((g) => g !== g0 && g.p < 0.05);
+    const ruido = B.ruido_diario.map((r) => r.ruido);
+    const anios = T.indice_mensual.map((m) => m.mes.slice(0, 4)), periodoBus = `${anios[0]}–${anios[anios.length - 1]}`;
+    const pers = Object.entries(G.persistencia), [y0, p0] = pers[0];
+    const r2s = busCorredor(), corrs = B.corredores.filter((c) => c.corredor !== 'control'), ctrl = busCorredor('control');
+    const nombreCorr = (id) => (B.corredores.find((c) => c.corredor === id) || {}).corredor_nombre || id;
+    const conArt = (n) => (/^L'/.test(n) ? n : `el ${n}`);   // «el R1», pero «L'Hospitalet/El Prat»
+    const listaPct = (xs) => listaY(xs.map(([t, v]) => `${t} (${pct(v)})`));
+    const mp = (g) => B.montcada.metodo_principal.find((x) => nomGrupoBus(x) === g);
+    const mp0 = busGrupo(B.montcada.metodo_principal, 'R2S');
+    const cmpCols = Object.keys(B.montcada.comparacion_anios[0]).filter((k) => k !== 'grupo');
+    const colDif = cmpCols.find((k) => /media/.test(k)), colAnios = cmpCols.filter((k) => k !== colDif);
+    const difs = B.montcada.comparacion_anios.map((r) => r[colDif]);
+    const casos = [...new Set(B.dias_caos.map((d) => d.caso))];
+    const gruposCaos = [...new Set(B.dias_caos.map((d) => d.corredor + '|' + d.tipo))].map((k) => k.split('|'));
+    const sinDatos = [...new Set(B.dias_caos.filter((d) => d.efecto == null).map((d) => nombreCorr(d.corredor)))];
+    const caosSig = B.dias_caos.filter((d) => d.p != null && d.p < 0.05);
+    const EXP = Object.keys(T.oferta_y_demanda_expres);
+    const cambiosExp = T.cambios_oferta.filter((c) => EXP.includes(c['línea']));
+    const nuevas = T.cambios_oferta.filter((c) => c.de === 0);
+    const primera = cambiosExp.map((c) => mesISO(c.mes)).sort()[0];
+    const cargaR = T.carga_lineas.filter((l) => l.grupo.startsWith('R2 Sud')), cargaC = T.carga_lineas.filter((l) => l.grupo.startsWith('Control'));
+    const sinCarga = cargaR.filter((l) => l.cambio == null).map((l) => l.linea);
+    const expMas = cargaR.filter((l) => esExpres(l.linea) && l.cambio != null).sort((a, b) => b.cambio - a.cambio).slice(0, 3);
+    const ctrlMenos = cargaC.filter((l) => l.cambio < 0).sort((a, b) => a.cambio - b.cambio);
+    const demBcn = T.demanda.filter((d) => d.tipo === 'a Barcelona' && d.corredor !== 'R2S');
+    const reg = Object.fromEntries(B.incidencias_registro.map((r) => [r.linea, r]));
+    const regDe = (id) => reg[id] || reg[id.replace(/[NS]$/, '')] || null;
+    const nCorr = corrs.length;
+
+    $('lab-bus').innerHTML = `
+      ${portada({ k: '<span>Cambio de medio</span>Bus metropolitano', titulo: '¿Se pasa la gente al bus cuando falla Rodalies?',
+        lead: `Validaciones diarias del bus de gestión indirecta del AMB (${periodoBus}), con el mismo método que los viajes: tipos de día, líneas de control y placebos. Sí, cuando el corte dura y no hay metro ni FGC.`,
+        kpis: [['Incendio de Gavà: bus del R2 Sud a Barcelona', pct(g0.efecto), 'up'],
+          ['Afectados que absorbió el bus', `≤ ${nf(R.tasa_max, 0)} %`],[`Bus del R2 Sud a Barcelona, ${anios[anios.length - 1]} frente a ${anios[0]}`, pct(P.dr.cambio_2025, 0), 'up']],
+        cue: 'bu-grupos', mapa: 'bu-map' })}
+      ${navLab([['bu-grupos', 'Grupos'], ['bu-lineas', 'Líneas'], ['bu-dias', 'Día a día'], ['bu-rescate', 'Rescate'], ['bu-sin', 'Montcada y huelgas'],
+        ['bu-tendencia', 'Tendencia'], ['bu-oferta', 'Oferta'], ['bu-carga', 'Carga'], ['bu-viajes', 'Viajes'], ['bu-corredores', 'Corredores']])}
+      <div class="lsecs">
+        ${bloque({ id: 'bu-grupos', n: 1, tema: `Gavà · ${rangoFechas(G.periodo).replace(/^Del/, 'del')}`,
+          titulo: g0.p < 0.05 ? 'Solo sube el bus del R2 Sud que va a Barcelona' : 'Ningún grupo de líneas cambia de forma clara',
+          dato: { v: pct(g0.efecto), l: `${nomGrupoBus(g0)}, ${nf(g0.dias)} laborables de corte (${pval(g0.p)})`, c: 'up' },
+          texto: `Las líneas locales del corredor y las de los demás corredores no cambian: sirven de comprobación. Un día normal, cada grupo varía entre un ${nf(Math.min(...ruido), 1)} y un ${nf(Math.max(...ruido), 1)} % sin motivo.` +
+            (otrosSig.length ? ` ${otrosSig.map((g) => `El ${pct(g.efecto)} de ${nomGrupoBus(g)} (${pval(g.p)})`).join(' y ')} no se interpreta: con ${G.grupos.length} grupos comparados, alguno puede salir por azar.` : ''),
+          cap: 'Validaciones del bus durante el corte frente a un día normal, por grupo de líneas',
+          lectura: 'Línea: intervalo del 95 %. Tono claro y «ns»: no concluyente.',
+          fig: '<div id="bu-f-grupos"></div>' })}
+        ${bloque({ id: 'bu-lineas', n: 2, tema: 'Gavà · por línea',
+          titulo: 'Sobre todo, las exprés',
+          dato: { v: pct(top.efecto), l: `${esc(top.linea)} (${esc(top.municipio)}), que un día normal tiene ${nf(top.validaciones_normales)} validaciones`, c: 'up' },
+          texto: `Las ${lin.length} líneas a Barcelona suben; las convencionales, con más validaciones de base, menos.` +
+            (lin.some((l) => l.linea === 'L94') ? ` La L94 (${pct(lin.find((l) => l.linea === 'L94').efecto)}) es una línea de playa: parte de su subida es estacional.` : '') +
+            ' Las exprés tenían las mismas expediciones antes y durante el corte: es demanda.' +
+            (locNeg.length ? ` Entre las locales solo bajan ${listaY(locNeg.map((l) => `la ${esc(l.linea)} (${pct(l.efecto)})`))}, que paran junto a la estación de Viladecans: con menos trenes, menos gente va en bus a la estación. Es un indicio, no una conclusión.` : ''),
+          cap: 'Validaciones de cada línea durante el corte frente a un día normal',
+          lectura: `Azul intenso: exprés. Azul claro: convencionales a Barcelona. Al final, las ${loc.length} locales.`,
+          fig: '<div id="bu-f-lineas"></div>' })}
+        ${bloque({ id: 'bu-dias', n: 3, tema: 'Gavà · día a día',
+          titulo: 'Sube desde el primer día y no vuelve del todo',
+          dato: { v: pct(G.vs_antes), l: 'durante el corte, frente a las tres semanas anteriores', c: 'up' },
+          texto: `Frente a las semanas posteriores sale ${pct(G.vs_despues)}: tras la reapertura, el bus sigue un ${pct(G.despues_vs_antes)} por encima de antes. ` +
+            `De finales de abril a mayo-junio sube un ${pct(p0)} en ${y0}, frente a ${listaY(pers.slice(1).map(([y, v]) => `${pct(v)} en ${y}`))}, sin incendio: ` +
+            `quedan unos <strong>${nf(G.persistencia_exceso, 0)} puntos</strong> de gente que se quedó en el bus. Es un solo caso: un indicio, no una prueba.`,
+          cap: 'Validaciones del bus del R2 Sud a Barcelona cada laborable, frente a un día normal',
+          lectura: 'Franja: días del corte. A la derecha, la misma subida de primavera cada año.',
+          fig: `<div id="bu-f-serie"></div><p class="lsec-sub">Subida de finales de abril a mayo-junio, cada año</p><div class="bars pos" id="bu-f-pers"></div>` })}
+        ${bloque({ id: 'bu-rescate', n: 4, tema: 'Tasa de rescate',
+          titulo: `El bus absorbió como mucho 1 de cada ${Math.round(100 / R.tasa_max)} afectados`,
+          dato: { v: `≤ ${nf(R.tasa_max, 0)} %`, l: `${nf(R.validaciones_extra_dia)} validaciones más al día frente a ${nf(R.viajeros_afectados)} viajeros afectados` },
+          texto: 'Una validación no es una persona (un transbordo bus-bus cuenta dos veces): es una cota superior. Los viajes a Barcelona desde el corredor apenas bajaron, así que el resto encontró otras formas de viajar: coche, bus interurbano de otras empresas o los trenes que quedaban.',
+          cap: 'Validaciones extra al día de cada línea a Barcelona, dentro de los viajeros afectados',
+          lectura: 'Afectados: registro oficial de incidencias de Rodalies (primer día). Extra: frente a las tres semanas anteriores.',
+          fig: '<div id="bu-f-rescate"></div>' })}
+        ${bloque({ id: 'bu-sin', n: 5, tema: 'Montcada y días de caos',
+          titulo: 'En Montcada y en las huelgas, el bus no cambia',
+          dato: { v: `${pct(Math.min(...difs))} a ${pct(Math.max(...difs))}`, l: `diferencia entre el corte de Montcada (${fecha(B.montcada.periodo[0])} – ${fecha(B.montcada.periodo[1])}) y los mismos meses de otros años, por grupo` },
+          texto: `Con el método principal, el R2 Sud, que no estaba afectado, sube un ${pct(mp0.efecto)} (${pval(mp0.p)}): una señal donde no debería haber ninguna. Comparando con los mismos meses de otros años, ese cambio y los demás son de la época del año. ` +
+            '<strong>Lección:</strong> sin comparar con otros años habríamos dado por buenos efectos estacionales. ' +
+            `En los días de caos ${caosSig.length ? `solo ${caosSig.length} resultado sale claro` : 'ningún grupo cambia de forma clara'}: en un solo día únicamente se distinguen efectos grandes.` +
+            (sinDatos.length ? ` La ${listaY(sinDatos)} no tiene datos válidos esos días (validaciones desplazadas).` : ''),
+          cap: 'Corte de Montcada: cambio frente a las semanas anteriores, cada año',
+          lectura: 'Si 2024 se parece a los otros años, el cambio es estacional y no del corte.',
+          fig: `<div class="tab-scroll"><table class="tbl compact lsec-tab bus-tab"><thead><tr><th>Grupo</th><th class="num">Método principal</th>${colAnios.map((c) => `<th class="num">${esc(c)}</th>`).join('')}<th class="num">2024 − otros años</th></tr></thead><tbody>
+            ${B.montcada.comparacion_anios.map((r) => { const m = mp(r.grupo); return `<tr><td>${esc(r.grupo)}</td><td class="num${m && m.p < 0.05 ? ' sig' : ''}" ${m ? `data-tip="${esc(`${pct(m.efecto)} [${pct(m.ic_inf)}, ${pct(m.ic_sup)}] · ${pval(m.p)}`)}"` : ''}>${m ? pct(m.efecto) : '—'}</td>${colAnios.map((c) => `<td class="num">${pct(r[c])}</td>`).join('')}<td class="num"><b>${pct(r[colDif])}</b></td></tr>`; }).join('')}</tbody></table></div>
+            <p class="lsec-sub">Días de caos, por grupo de líneas</p>
+            <table class="heat bus-heat"><thead><tr><th></th>${casos.map((c) => `<th>${esc(c.replace('Media de las', 'Media'))}</th>`).join('')}</tr></thead><tbody>${gruposCaos.map(([c, t]) => `<tr><th>${esc(nombreCorr(c))} · ${esc(t)}</th>${casos.map((k) => {
+              const x = B.dias_caos.find((d) => d.caso === k && d.corredor === c && d.tipo === t);
+              if (!x || x.efecto == null) return `<td style="--bg:transparent;--fg:var(--muted)" data-tip="${esc('Sin datos válidos (validaciones desplazadas)')}">—</td>`;
+              const cl = x.p < 0.05, kk = claseDe(x.efecto);
+              return `<td style="--bg:${cl ? colClase(kk) : 'var(--surface-2)'};--fg:${cl ? tintaSobre(kk) : 'var(--muted)'}" data-tip="${esc(`<b>${nombreCorr(c)} · ${t}</b>, ${k}<br>${pct(x.efecto)} [${pct(x.ic_inf)}, ${pct(x.ic_sup)}] · ${pval(x.p)}`)}">${pct(x.efecto, 0)}</td>`;
+            }).join('')}</tr>`).join('')}</tbody></table>` })}
+        ${bloque({ id: 'bu-tendencia', n: 6, tema: `Tendencia del R2 Sud · ${periodoBus}`,
+          titulo: 'Desde el incendio, el bus del R2 Sud se separa del resto',
+          dato: { v: pct(P.dr.cambio_2025), l: `bus del R2 Sud a Barcelona, ${anios[anios.length - 1]} frente a ${anios[0]} (control: ${pct(P.dc.cambio_2025)})`, c: 'up' },
+          texto: `En ${anios[0] * 1 + 1} ya era ${pct(P.dr.cambio_2024)}. Ningún otro grupo de líneas a Barcelona crece tanto: ${listaPct(demBcn.filter((d) => d.lineas > 1).map((d) => [d.corredor === 'control' ? 'el control' : conArt(nombreCorr(d.corredor)), d.cambio_2025]))}` +
+            `${demBcn.some((d) => d.lineas === 1) ? ` (${listaY(demBcn.filter((d) => d.lineas === 1).map((d) => conArt(nombreCorr(d.corredor))))} a Barcelona tiene una sola línea y no se interpreta)` : ''}. Las líneas locales del corredor crecen como el resto.`,
+          cap: 'Validaciones mensuales a Barcelona (media de enero a abril de 2023 = 100)',
+          lectura: 'Línea vertical: el incendio de Gavà. Solo líneas con datos los tres años.',
+          fig: '<div id="bu-f-indice"></div>' })}
+        ${bloque({ id: 'bu-oferta', n: 7, tema: '¿Más buses?',
+          titulo: 'La demanda sube antes que la oferta',
+          dato: primera ? { v: primera.split('-').reverse().join('/'), l: 'primera ampliación de las exprés del corredor, meses después del incendio' } : null,
+          texto: `El AMB sí amplió las exprés (${listaY(cambiosExp.map((c) => `${esc(c['línea'])} de ${nf(c.de)} a ${nf(c.a)} expediciones en ${mesLargo(mesISO(c.mes))}`))})` +
+            (nuevas.length ? ` y creó ${listaY(nuevas.map((c) => `la ${esc(c['línea'])}`))} en ${mesLargo(mesISO(nuevas[0].mes))}` : '') +
+            '. Pero en septiembre y octubre de 2023, con las mismas expediciones, las exprés ya tenían bastantes más validaciones que en primavera: la ampliación llega después, como respuesta a la demanda.',
+          cap: 'Validaciones por laborable y expediciones al día de cada exprés, por mes',
+          lectura: 'Líneas verticales: meses con cambio de oferta. Sin agosto ni septiembre (horarios de verano).',
+          fig: `<div class="seg bus-chips" id="bu-chips">${EXP.map((l, k) => `<button type="button" data-l="${esc(l)}" class="${k ? '' : 'active'}">${esc(l)}</button>`).join('')}</div><div id="bu-f-dem"></div><div id="bu-f-of"></div>` })}
+        ${bloque({ id: 'bu-carga', n: 8, tema: 'Validaciones por expedición',
+          titulo: 'Cada bus va más lleno',
+          dato: { v: pct(P.cr.cambio), l: `validaciones por expedición en el R2 Sud a Barcelona, de ${nf(P.cr['2023'], 1)} a ${nf(P.cr['2025'], 1)} (control: ${pct(P.cc.cambio)})`, c: 'up' },
+          texto: `Sobre todo las exprés: ${listaPct(expMas.map((l) => [l.linea, l.cambio]))}.` +
+            (ctrlMenos.length ? ` En el control, las líneas que más oferta recibieron van más vacías (${listaPct(ctrlMenos.map((l) => [l.linea, l.cambio]))}).` : '') +
+            ' La demanda del corredor creció bastante más que la oferta.',
+          cap: `Validaciones por expedición, primavera de ${anios[anios.length - 1]} frente a ${anios[0]}`,
+          lectura: (sinCarga.length ? `${listaY(sinCarga)}: líneas nuevas, sin comparación. ` : '') + 'Gris: líneas de control.',
+          fig: '<div id="bu-f-carga"></div>' })}
+        ${bloque({ id: 'bu-viajes', n: 9, tema: 'Viajes totales',
+          titulo: 'Y no viaja más gente',
+          dato: { v: pct(P.vr.cambio_2025), l: `viajes a Barcelona desde el corredor en cualquier medio (control: ${pct(P.vc.cambio_2025)})`, c: P.vr.cambio_2025 < 0 ? 'down' : '' },
+          texto: 'La misma gente, o algo menos, usa mucho más el bus. Lo más probable es que venga del tren, coherente con el deterioro de la R2 Sud y con lo visto en Gavà. Sin datos de viajeros de Rodalies no se puede descartar que una parte venga del coche.',
+          cap: `Viajes diarios a Barcelona (Telefónica), febrero a junio de ${anios[anios.length - 1]} frente a ${anios[0]}`,
+          lectura: 'Azul: corredor R2 Sud. Gris: municipios de las líneas de control.',
+          fig: '<div id="bu-f-viajes"></div>' })}
+        ${bloque({ id: 'bu-corredores', n: 10, tema: '¿Pasa en otros corredores?',
+          titulo: 'Solo pasa donde no hay metro ni FGC',
+          dato: { v: `${nf(r2s.pct_metro_fgc, 0)} %`, l: 'de municipios con metro o FGC en el R2 Sud, el único corredor con el patrón completo' },
+          texto: `Las líneas de Rodalies tienen un número parecido de incidencias graves (${listaY(B.incidencias_registro.map((r) => `${esc(r.linea)}: ${nf(r.incidencias)}`))}), pero solo en el R2 Sud el bus a Barcelona crece mucho más que en el control, cada bus va más lleno y los viajes no crecen. ` +
+            `Donde hay metro, quien deja Rodalies probablemente pasa al metro, que estos datos no recogen. Con ${nf(nCorr)} corredores es una comparación descriptiva, no una prueba.`,
+          cap: `Cambios ${anios[anios.length - 1]} frente a ${anios[0]} (febrero a junio), por corredor`,
+          lectura: 'Incidencias graves de cada línea según el registro oficial de Rodalies. * Una sola línea a Barcelona: no se interpreta.',
+          fig: `<div class="tab-scroll"><table class="tbl compact lsec-tab bus-tab"><thead><tr><th>Corredor</th><th class="num">Con metro o FGC</th><th class="num">Incidencias graves</th><th class="num">Bus a BCN</th><th class="num">Por expedición</th><th class="num">Viajes a BCN</th></tr></thead><tbody>
+            ${corrs.slice().sort((a, b) => a.pct_metro_fgc - b.pct_metro_fgc).concat(ctrl ? [ctrl] : []).map((c) => { const r = c.corredor === 'control' ? null : regDe(c.corredor); return `<tr class="${c.corredor === 'R2S' ? 'dest' : ''}"><td data-tip="${esc(c.municipios)}">${esc(c.corredor_nombre)}</td><td class="num">${c.pct_metro_fgc == null ? '—' : nf(c.pct_metro_fgc, 0) + ' %'}</td><td class="num">${r ? nf(r.incidencias) : '—'}</td><td class="num">${pct(c.bus_a_bcn, 0)}${c.lineas_a_bcn === 1 ? '*' : ''}</td><td class="num">${pct(c.carga, 0)}${c.lineas_a_bcn === 1 ? '*' : ''}</td><td class="num">${pct(c.viajes_a_bcn, 0)}</td></tr>`; }).join('')}</tbody></table></div>` })}
+      </div>`;
+
+    // 1 · grupos
+    forest($('bu-f-grupos'), G.grupos.map((g) => ({ label: nomGrupoBus(g), efecto: g.efecto, ic_inf: g.ic_inf, ic_sup: g.ic_sup, p: g.p, color: g === g0 ? css('--c5') : undefined })),
+      filasLab(G.grupos.length, { labelW: 220, aria: 'Efecto en el bus por grupo de líneas' }));
+    // 2 · líneas
+    forest($('bu-f-lineas'), lin.concat(loc).map((l) => ({ label: `${l.linea} · ${l.municipio}${l.tipo === 'local' ? ' (local)' : ''}`, efecto: l.efecto, ic_inf: l.ic_inf, ic_sup: l.ic_sup, p: l.p,
+      color: l.tipo === 'a Barcelona' ? colLinea(l.linea) : undefined, tip: tipBusLinea(l) })), { labelW: 190, rowH: 30, barH: 12, aria: 'Efecto en cada línea de bus' });
+    // 3 · día a día
+    const ser = G.serie_diaria, ic = ser.map((d, k) => (d.corte ? k : -1)).filter((k) => k >= 0);
+    lines($('bu-f-serie'), ser.map((d) => fecha(d.fecha).slice(0, 5)), [{ name: 'R2 Sud · a Barcelona', color: css('--c5'), values: ser.map((d) => d.efecto) }],
+      { zero: 0, unit: ' %', dots: true, maxLabels: 8, height: Math.round(altoLab() * 0.75), zonas: ic.length ? [{ i0: ic[0], i1: ic[ic.length - 1], label: 'Corte' }] : [] });
+    const mxP = Math.max(...pers.map(([, v]) => Math.abs(v)));
+    $('bu-f-pers').innerHTML = pers.map(([y, v], k) => `<div class="bar-row" data-tip="${esc(`<b>${y}</b>${k ? ', sin incendio' : ', año del incendio'}<br>${pct(v)}`)}"><span>${y}${k ? '' : ' · incendio'}</span><span class="track"><i style="width:${Math.abs(v) / mxP * 100}%;background:${k ? 'var(--neutral)' : 'var(--c5)'}"></i></span><b>${pct(v)}</b></div>`).join('');
+    // 4 · rescate
+    const ext = lin.filter((l) => l.extra_dia != null).sort((a, b) => b.extra_dia - a.extra_dia);
+    apilada($('bu-f-rescate'), ext.map((l) => ({ label: l.linea, v: l.extra_dia, color: colLinea(l.linea), tip: `<b>${esc(l.linea)}</b> · ${esc(l.municipio)}<br>Unas ${nf(l.extra_dia)} validaciones más al día` })), R.viajeros_afectados,
+      { etiquetaBus: `Bus: ≤ ${nf(R.tasa_max, 0)} %`, etiquetaResto: 'Otras formas de viajar', pie: 'viajeros afectados el primer día', aria: 'Tasa de rescate del bus',
+        tipResto: `<b>Viajeros afectados</b>: ${nf(R.viajeros_afectados)}<br>El resto viajó de otra forma (coche, otros buses, trenes con servicio reducido)` });
+    // 6 · índice mensual
+    const im = T.indice_mensual, mk = im.findIndex((m) => m.mes === G.periodo[0].slice(0, 7));
+    lines($('bu-f-indice'), im.map((m) => mesCorto(m.mes)), [
+      { name: 'R2 Sud · a Barcelona', color: css('--c5'), values: im.map((m) => m.r2s_a_bcn) },
+      { name: 'Control · a Barcelona', color: css('--ink-2'), dash: true, values: im.map((m) => m.control_a_bcn) },
+    ], { marks: mk >= 0 ? [mk] : [], maxLabels: 7, height: altoLab() });
+    // 7 · oferta y demanda (una exprés cada vez)
+    const pintarExp = (l) => {
+      const s = T.oferta_y_demanda_expres[l], xs = s.map((m) => mesCorto(m.mes));
+      const marks = T.cambios_oferta.filter((c) => c['línea'] === l).map((c) => s.findIndex((m) => m.mes === mesISO(c.mes))).filter((k) => k >= 0);
+      const h = Math.round(altoLab() * 0.48);
+      lines($('bu-f-dem'), xs, [{ name: `${l} · validaciones por laborable`, color: css('--c5'), values: s.map((m) => m.validaciones) }], { marks, maxLabels: 7, height: h, aria: `Validaciones de la ${l}` });
+      lines($('bu-f-of'), xs, [{ name: `${l} · expediciones al día`, color: css('--ink-2'), values: s.map((m) => m.expediciones) }], { marks, maxLabels: 7, height: h, aria: `Expediciones de la ${l}` });
+      // con una sola serie, lines() no pinta leyenda: el nombre va en el título de cada gráfico
+      $('bu-f-dem').insertAdjacentHTML('afterbegin', `<p class="lsec-sub">${esc(l)} · validaciones por laborable</p>`);
+      $('bu-f-of').insertAdjacentHTML('afterbegin', `<p class="lsec-sub">${esc(l)} · expediciones al día</p>`);
+    };
+    pintarExp(EXP[0]);
+    $('bu-chips').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-l]'); if (!b) return;
+      $('bu-chips').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+      pintarExp(b.dataset.l);
+    });
+    // 8 · carga
+    const tipCarga = (l) => `<b>${esc(l.linea)}</b> · ${esc(l.grupo)}<br>Validaciones por expedición: ${['2023', '2024', '2025'].map((y) => `${nf(l[y], 1)} (${y})`).join(' → ')}`;
+    forest($('bu-f-carga'), cargaR.filter((l) => l.cambio != null).sort((a, b) => b.cambio - a.cambio).concat(cargaC.slice().sort((a, b) => b.cambio - a.cambio)).map((l) => ({
+      label: `${l.linea}${l.grupo.startsWith('Control') ? ' (control)' : ''}`, efecto: l.cambio, color: l.grupo.startsWith('Control') ? css('--neutral') : colLinea(l.linea), tip: tipCarga(l) })),
+    { labelW: 110, rowH: 28, barH: 12, aria: 'Cambio de validaciones por expedición' });
+    // 9 · viajes
+    const tipVia = (v) => `<b>${esc(v.municipio === 'Total' ? `Total ${v.grupo}` : v.municipio)}</b><br>${nf(v.viajes_2023)} viajes al día en ${anios[0]}<br>${anios[0] * 1 + 1}: ${pct(v.cambio_2024)} · ${anios[anios.length - 1]}: ${pct(v.cambio_2025)}`;
+    forest($('bu-f-viajes'), T.viajes.map((v) => ({ label: v.municipio === 'Total' ? `Total ${v.grupo}` : v.municipio, efecto: v.cambio_2025,
+      color: v.grupo === 'Control' ? css('--neutral') : css('--c5'), tip: tipVia(v) })), { labelW: 190, rowH: 30, barH: 12, aria: 'Cambio de viajes a Barcelona' });
+
+    // Portada: el corredor R2 Sud en el mapa
+    const cods = busCodigos(), ms = busMunicipios();
+    const lat = ms.map((m) => m.lat), lon = ms.map((m) => m.lon);
+    const bounds = ms.length ? [[Math.min(...lat, BCN[0]) - 0.08, Math.min(...lon, BCN[1]) - 0.12], [Math.max(...lat, BCN[0]) + 0.08, Math.max(...lon, BCN[1]) + 0.08]] : BOUNDS_STORY;
+    const cover = $('lab-bus').querySelector('.case-cover');
+    mapaCoropletico('bu-map', { ruedaCtrl: true, zoomPos: 'topright', paradasDesde: 10.4, bounds, pad: padPortada(cover),
+      tip: (pp, x) => {
+        if (!x || !cods.has(x.codigo)) return `<b>${esc(pp.nombre)}</b>`;
+        const ls = G.lineas.filter((l) => l.municipio === x.nombre && l.tipo === 'a Barcelona');
+        return `<b>${esc(x.nombre)}</b><br>${ls.map((l) => `<span class="v up">${pct(l.efecto)}</span><span class="muted">${esc(l.linea)} a Barcelona, incendio de Gavà</span>`).join('')}`;
+      } }).then((M) => {
+      if (!M) return;
+      busMap = M;
+      M.pintar((x) => (cods.has(x.codigo) ? css('--c5') : css('--other')));
+      $('bu-map-leg').innerHTML = `<h4>Bus del AMB</h4><ul><li><span class="sw" style="background:${css('--c5')}"></span>Corredor R2 Sud: ${esc(listaY(ms.map((m) => m.nombre)))}</li><li><span class="sw" style="background:${css('--other')}"></span>Otros municipios del análisis</li></ul>`;
+    });
+  }
+
   function pintarMetodo() {
     // Notación matemática en HTML: variables en cursiva, fracciones apiladas, subíndices.
     const v = (x) => `<i>${x}</i>`;
@@ -1457,7 +1855,9 @@
     const sec = (id, n, titulo, cuerpo) => `<section class="msec" id="m-${id}"><h2><span class="mn">${n}</span>${titulo}</h2>${cuerpo}</section>`;
     const porque = (html) => `<div class="mwhy"><b>Por qué es válido.</b> ${html}</div>`;
     const indice = [['pregunta', 'La pregunta'], ['datos', 'Datos y muestra'], ['referencia', 'Qué es un día normal'], ['estimador', 'El estimador'], ['inferencia', 'Incertidumbre: placebos'],
-      ['regresion', 'Comprobación: regresión'], ['viajes', 'De % a viajes y simulador'], ...(VR ? [['vulnerabilidad', 'Motorización y renta']] : []), ['significacion', 'Cómo leer la p'], ['limites', 'Limitaciones']];
+      ['regresion', 'Comprobación: regresión'], ['viajes', 'De % a viajes y simulador'], ...(VR ? [['vulnerabilidad', 'Motorización y renta']] : []),
+      ...(hayBus() ? [['bus', 'Cambio de medio: el bus']] : []), ['significacion', 'Cómo leer la p'], ['limites', 'Limitaciones']];
+    const nSec = (id) => indice.findIndex(([k]) => k === id);
 
     const formula = `<div class="cover-eq" aria-label="Estimador del efecto">
         <p class="cover-eq-k">El estimador</p>
@@ -1529,13 +1929,22 @@
         <p><b>+100 turismos por 1.000 hab. → ${nf(mot.coef_pp, 1)} puntos menos de caída</b> (IC [${pp(mot.ic_inf)}, ${pp(mot.ic_sup)}], ${pval(mot.p)}), a igual distancia, renta y alternativa. R² = ${nf(VR.r2, 2)}.</p>
         ${porque(`el ruido de un municipio pequeño (${v('σ')} de 14–20 puntos) es 10 veces el de uno grande (1–2 puntos). Con varianzas distintas y conocidas, ponderar por 1/${v('σ')}<sup>2</sup> da el estimador lineal insesgado de <b>mínima varianza</b> (mínimos cuadrados generalizados, Aitken); HC1 protege si los pesos no son exactos. Robustez: quitando un municipio cada vez, el coeficiente está entre ${nf(R.quitar_un_municipio[0], 1)} y ${nf(R.quitar_un_municipio[1], 1)}; permutando la motorización, ${pval(R.p_permutacion)}; en el control (donde no debería haber relación), ${pval(R.placebo_sin_rodalies.p_motorizacion)}. Sin pesos, ${pval(R.sin_pesos.p)}: la evidencia es <b>moderada</b>.`)}`) : ''}
 
-      ${sec('significacion', VR ? 8 : 7, 'Cómo leer la significación', `
+      ${hayBus() ? sec('bus', nSec('bus'), 'Cambio de medio: validaciones del bus', `
+        <p><b>Datos.</b> Validaciones diarias por línea del autobús metropolitano de <b>gestión indirecta</b> del AMB, obtenidas con una solicitud de acceso a la información pública. Son validaciones, no viajeros (un transbordo bus-bus cuenta dos veces), y no incluyen TMB. La oferta (expediciones por línea y mes) sale de las versiones históricas del GTFS del AMB (Transitland). Fuente completa: ${esc(D.bus.fuente)}</p>
+        <p><b>Corredores.</b> Cada línea se asigna a su municipio principal (el que tiene más paradas fuera de Barcelona): corredor de una línea de Rodalies si ese municipio tiene estación, L'Hospitalet/El Prat donde coinciden varias, control si no tiene Rodalies. «A Barcelona» si tiene alguna parada en Barcelona; «local» si no.</p>
+        <div class="eq">${v('ê')}<sub>${v('G')}</sub>(${v('t')}) = ${fr(`${v('B')}<sub>${v('G')},${v('t')}</sub> / ${med(`${v('B')}<sub>${v('G')},${v('s')}</sub>`)}`, `${v('B')}<sub>${v('C')},${v('t')}</sub> / ${med(`${v('B')}<sub>${v('C')},${v('s')}</sub>`)}`)} − 1</div>
+        <p class="small">${v('B')}: validaciones del grupo de líneas. Mismos días limpios, <b>mismos tipos de día</b> (clustering) y <b>mismos placebos</b> que el análisis de viajes, con el clustering reentrenado sin cada día limpio. La p es <b>bilateral</b>: en el bus el efecto puede ser una subida (la gente pasa al bus) o una bajada (menos gente va en bus a la estación). En periodos largos se añade la comparación con las <b>semanas anteriores</b> y con los <b>mismos meses de otros años</b>, porque el bus tiene una estacionalidad propia (playa) que el clustering no recoge.</p>
+        <p class="small"><b>Decisiones sobre los datos.</b> (1) <b>Fechas no válidas:</b> se quitan los laborables sin datos en buena parte de la red (más del 30 % de las líneas con buena cobertura). (2) <b>Validaciones desplazadas:</b> en algunas líneas, sobre todo del Barcelonès Nord, hay días casi a 0 seguidos de días con varias veces lo normal; cada valor se compara con la mediana de su entorno (31 laborables) y fuera de 0,5–2 veces lo normal se marca como no válido. (3) En cada comparación solo entran las líneas con dato válido ese día y en al menos el 90 % de los días de referencia. (4) <b>Tasa de rescate:</b> validaciones extra al día frente a las semanas anteriores, dividido por los viajeros afectados del registro oficial (cota superior). (5) <b>Carga:</b> validaciones por laborable del mes entre expediciones del GTFS.</p>
+        ${porque(`las líneas locales y las de otros corredores hacen de <b>comprobación</b>: si el método inventara efectos, también subirían. En Gavà solo sube el grupo que tiene sentido. En Montcada el método principal da una señal en un corredor no afectado, y la comparación con otros años la explica como estacional: por eso, en periodos largos, no se da por bueno un efecto sin esa comparación.`)}
+        <p class="small">Detalle en <a href="#laboratorio/bus">Laboratorio → Cambio de medio</a> y en el notebook 06. Limitaciones del bus, abajo.</p>`) : ''}
+
+      ${sec('significacion', nSec('significacion'), 'Cómo leer la significación', `
         <ul class="mlist">
           <li><b>${v('p')} &lt; 0,05</b> → efecto significativo: si no hubiera efecto, una caída así saldría en menos del 5 % de los días normales.</li>
           <li><b>No significativo no es «sin efecto»</b>: con 4 días de caos y municipios pequeños, el intervalo es ancho. El dashboard lo indica y no lo usa como hallazgo.</li>
           <li><b>Pruebas múltiples:</b> con decenas de pruebas (días × líneas × municipios) se esperan algunos falsos positivos al 5 %. Por eso las conclusiones se apoyan en los <b>agregados</b> (grupos, media de días, placebo global con ${pval(P.p_valor)}) y en patrones que se repiten; un resultado aislado (renta solo el 13/05, 1 de 8 pruebas) se presenta como hipótesis.</li></ul>`)}
 
-      ${sec('limites', VR ? 9 : 8, 'Limitaciones', `<ul class="checks warn mchecks">${D.limitaciones.map((l) => `<li>${esc(l)}</li>`).join('')}<li>${esc(D.duracion.pendiente)}</li></ul>`)}
+      ${sec('limites', nSec('limites'), 'Limitaciones', `<ul class="checks warn mchecks">${D.limitaciones.map((l) => `<li>${esc(l)}</li>`).join('')}<li>${esc(D.duracion.pendiente)}</li></ul>`)}
       </div></div>`;
 
     const cont = $('lab-metodo');
@@ -1644,7 +2053,7 @@
     if (!document.startViewTransition && document.body.dataset.modo && document.body.dataset.modo !== valido) { sec.classList.remove('entra'); void sec.offsetWidth; sec.classList.add('entra'); }
     document.body.dataset.modo = valido;
     if (valido !== 'relato') scrollTo(0, 0);
-    ({ relato: initRelato, planificador: () => initSimulador(params), laboratorio: initLaboratorio })[valido]();
+    ({ relato: initRelato, planificador: () => initSimulador(params), laboratorio: () => initLaboratorio(arg) })[valido]();
   }
 
   Promise.all([

@@ -76,6 +76,15 @@ REQUISITOS = {
         "data/raw/socioeco/adrh_renta_08.csv",
         "data/raw/socioeco/adrh_demo_08.csv",
     ],
+    "Notebook 06 (cambio de medio al bus)": [
+        *_PARQUET_03,
+        "data/processed/rmove/municipios_volumen_control.parquet",
+        "data/raw/rodalies/incidencias_rodalies_2023_2025.csv",
+        "data/raw/limites/municipis_icgc.geojson",
+        "data/raw/gtfs/amb_4b14ac0d.zip",
+        ("data/processed/rmove/amb_validaciones_linea_dia.csv", "data/raw/amb/Demanda_Gestio_indirecta.xlsx"),
+        "data/processed/rmove/amb_oferta_mensual.csv",
+    ],
 }
 
 

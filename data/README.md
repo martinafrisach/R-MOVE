@@ -22,6 +22,8 @@ data/
 │   │   ├── incidencias_rodalies_2023_2025.csv
 │   │   ├── RMOVE_Incidencias_Barcelona_Jul2024_Ago2025_v07.xlsx
 │   │   └── bcn_station_neighborhoods.json
+│   ├── amb/Demanda_Gestio_indirecta.xlsx        (validaciones del bus del AMB: solo para el notebook 06)
+│   ├── gtfs/amb_4b14ac0d.zip                    (paradas del bus del AMB: notebook 06)
 │   ├── socioeco/
 │   │   ├── dgt_municipal_2023.xlsx · dgt_municipal_2024.xlsx · dgt_municipal_2025.xlsx
 │   │   └── padron_08.csv · adrh_demo_08.csv · adrh_renta_08.csv
@@ -33,6 +35,7 @@ data/
 └── processed/
     ├── telefonica/movilidad_municipios.parquet
     └── rmove/
+        ├── amb_validaciones_linea_dia.csv · amb_oferta_mensual.csv   (notebook 06)
         ├── estaciones_rodalies_municipio.csv
         ├── meteo_2023-01-01_2025-08-31.parquet
         ├── movilidad_municipio_a_barrio.parquet
@@ -42,7 +45,7 @@ data/
             municipios_averias_linea.parquet · municipios_volumen_control.parquet
 ```
 
-Los ficheros de `processed/` los generan los propios notebooks (01, 03 y 04). Están en el Drive para no tener que ejecutar el 01 con los 16 GB de CSV originales. Los demás ficheros de `processed/rmove/` (`conectividad_municipios.parquet`, `resultados/`, `observatorio/`) ya están en el repo.
+Los ficheros de `processed/` los generan los propios notebooks (01, 03, 04 y 06). Están en el Drive para no tener que ejecutar el 01 con los 16 GB de CSV originales. Los demás ficheros de `processed/rmove/` (`conectividad_municipios.parquet`, `resultados/`, `observatorio/`) ya están en el repo.
 
 Después, comprueba que no falta nada. El script dice, notebook a notebook, qué fichero falta y en qué ruta:
 
@@ -59,6 +62,7 @@ python scripts/datos.py comprobar
 | 03 Impacto por municipios | `processed/telefonica/movilidad_municipios.parquet` | Incidencias y estaciones de Rodalies, `conectividad_municipios.parquet` (en Git); la meteorología se descarga de Open-Meteo la primera vez |
 | 04 Impacto por barrios | CSV `movilidad_mun_barrios_*` o, si ya existen, sus parquet en `processed/rmove/` | Parquet del 03, `bcn_station_neighborhoods.json` |
 | 05 Motorización y renta | Parquet del 03 | DGT e INE (`raw/socioeco/`) |
+| 06 Cambio de medio (bus) | Parquet del 03 | Validaciones del AMB (`raw/amb/` o su caché `amb_validaciones_linea_dia.csv`), `amb_oferta_mensual.csv`, GTFS del AMB, registro oficial de incidencias. Es opcional: sin estos datos, `actualizar_dashboard.py` lo salta y el dashboard funciona sin el cambio de medio |
 
 Con `processed/telefonica/movilidad_municipios.parquet` y los parquet de `processed/rmove/` se puede ejecutar todo menos el 01, sin necesidad de los CSV originales.
 
@@ -116,6 +120,8 @@ Los de la lista del apartado 1 están en el Drive. `estaciones_renfe_actual.csv`
 | `raw/rodalies/bcn_station_neighborhoods.json` | Barrio de Barcelona de cada estación | Elaborado por el equipo consultando la [API del Geoportal de Barcelona](https://geoportal.barcelona.cat/geoBCN/doc/rest/API.aspx) (Ajuntament de Barcelona), 12/11/2026. El fichero guarda cada consulta |
 | `raw/gtfs/*.zip` | GTFS de Rodalies, FGC, AMB y bus interurbano | Archivo de versiones de [Transitland](https://www.transit.land/). El nombre de cada fichero lleva el inicio del SHA-1 de su versión (ver la tabla siguiente) |
 | `raw/limites/municipis_icgc.geojson` | Límites municipales | Institut Cartogràfic i Geològic de Catalunya |
+| `raw/amb/Demanda_Gestio_indirecta.xlsx` | Validaciones diarias por línea del bus de gestión indirecta del AMB (no incluye TMB), 2023–2025 (notebook 06). Se guarda sumado por línea y día en `processed/rmove/amb_validaciones_linea_dia.csv` | Àrea Metropolitana de Barcelona |
+| `processed/rmove/amb_oferta_mensual.csv` | Expediciones programadas por línea y mes del bus del AMB (notebook 06) | Calculado por el notebook 06 a partir de las versiones históricas del GTFS del AMB en [Transitland](https://www.transit.land/) (`raw/gtfs/amb_hist/`; la descarga necesita `TRANSITLAND_API_KEY` en `.env`) |
 | `raw/socioeco/dgt_municipal_AAAA.xlsx` | Turismos y conductores por municipio, 2023–2025 | DGT |
 | `raw/socioeco/padron_08.csv`, `adrh_demo_08.csv`, `adrh_renta_08.csv` | Población, hogares y renta por municipio | INE (Padrón y Atlas de Distribución de Renta de los Hogares) |
 | `processed/rmove/meteo_2023-01-01_2025-08-31.parquet` | Lluvia y rachas de viento diarias por municipio | [Open-Meteo](https://open-meteo.com/) (archivo histórico). Si no está, el notebook 03 lo descarga |

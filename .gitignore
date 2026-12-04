@@ -23,6 +23,7 @@
 !/data/processed/rmove/observatorio/catalunya_contorno.geojson
 !/data/processed/rmove/observatorio/vulnerabilidad.json
 !/data/processed/rmove/observatorio/vulnerabilidad_resumen.json
+!/data/processed/rmove/observatorio/bus_cambio_medio.json
 !/data/processed/rmove/conectividad_municipios.parquet
 
 # Entornos virtuales

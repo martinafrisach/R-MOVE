@@ -35,6 +35,7 @@ Enlaces directos: `#relato`, `#planificador`, `#planificador?mun=08006&vista=per
 - Salida: `data/processed/rmove/observatorio/observatorio.json` (el navegador solo lee este fichero, `municipios_mapa.geojson` y la red de Rodalies `railway-network.geojson` de esta carpeta).
 - No hay cifras copiadas a mano: si cambia un notebook, `python scripts/actualizar_dashboard.py` lo propaga todo.
 - **Motorización y renta** (notebook 05, opcional): `observatorio/vulnerabilidad.json` (por municipio: turismos por 1.000 hab., renta neta por persona, turismos por hogar, conductores y nivel bajo/medio/alto según los terciles de los dependientes) y `observatorio/vulnerabilidad_resumen.json` (regresión, robustez, efecto por día y terciles). Fuentes: DGT 2023–2025, INE Padrón 2023–2025 e INE ADRH 2023–2024.
+- **Cambio de medio al bus** (notebook 06, opcional): `observatorio/bus_cambio_medio.json` (validaciones del bus de gestión indirecta del AMB, sin TMB: efecto del corte de Gavà de 2023 por corredor y por línea, persistencia, rescate, días de caos, tendencia de la R2 Sud 2023–2025, oferta y carga de las exprés y comparación de corredores). Si no está, `build_observatorio.py` pone `hay_bus: false` y el dashboard se ve como antes. Son **validaciones, no viajeros**, y los resultados solo se muestran para el corredor de la R2 Sud (Castelldefels, Gavà y Viladecans).
 
 ## Motorización y renta: dónde aparece
 
@@ -42,6 +43,26 @@ Enlaces directos: `#relato`, `#planificador`, `#planificador?mun=08006&vista=per
 - **Planificador**, vista de red, «Más datos del escenario»: viajes de los dependientes con pocos coches y viajes perdidos.
 - **Planificador**, municipio → «Perfil del municipio» → «Vulnerabilidad social»: motorización y renta del municipio, su nivel y la lectura.
 - **Laboratorio → Qué lo explica**: terciles de motorización y renta, regresión ponderada y comprobaciones de robustez. **Método y límites**: decisión de datos y limitación.
+
+## Cambio de medio (bus): dónde aparece
+
+- **Relato**, paso «¿Adónde fue la gente?» (después de «Una sola línea»): efecto del corte de Gavà en las validaciones del bus del corredor a Barcelona, barras por línea y validaciones de más al día. Paso «¿Cuánto dura?»: una línea con la persistencia en el bus. Paso «Cuando falla siempre…» (después de «¿Quién lo sufre?»): bus, viajes a Barcelona y tren del corredor, 2023 frente a 2025.
+- **Planificador**, municipio de la R2 Sud con una incidencia que corta la R2 Sud: recuadro «Bus exprés AMB» con lo observado en Gavà y las líneas del municipio. Vista de red: etiqueta «+ exprés AMB» en esos municipios y acción de reforzar las exprés.
+- **Laboratorio → Cambio de medio** (`#laboratorio/bus`): el corte de Gavà (corredores, líneas, día a día, rescate), los días de caos sin efecto en el bus, la tendencia, la oferta y la carga de las exprés, los viajes y la comparación de corredores. **Método y límites**: sección «Cambio de medio: el bus» y sus limitaciones.
+
+## Demo «R-MOVE en operación»
+
+Maqueta de cómo funcionaría R-MOVE como herramienta para preparar y activar los planes alternativos de transporte cuando falla Rodalies. Se abre con el botón «Demo: R-MOVE en operación» de la cabecera (`demo.html`, con `demo.js` y `demo.css`). Tiene cuatro pestañas, cada una con su enlace directo:
+
+- **Sala de seguimiento** (`#sala`), operativo: la incidencia en curso, el avance del plan frente al límite de 90 minutos, el estado de las estaciones y el mapa del corte, la flota de las concesionarias, la ocupación de las exprés, el registro de actuaciones y los avisos a los ayuntamientos.
+- **Plan alternativo** (`#plan`), táctico: se eligen línea, tramo, tipo de incidencia, inicio y días, y se calcula el plan (viajes expuestos y perdidos, adónde irán los viajeros, rutas de bus y municipios por atender). Se descarga en CSV.
+- **Evaluación** (`#evaluacion`), estratégico: indicadores por línea y periodo, recuperación tras un corte largo y coste por viaje de cada medida.
+- **Fichas municipales** (`#ficha?mun=<código INE>`): una ficha por municipio para su ayuntamiento, con por qué es vulnerable, un día de corte hora a hora, cómo le fue en cada incidencia, sus alternativas, qué debe hacer y quién se queda sin plan B.
+
+- **Ficticio** (en `demo_data.json`, y solo ahí): la incidencia, sus horas y actuaciones, los indicadores en tiempo real (validaciones, ocupación, flota), el reparto de viajeros entre modos, las reglas para dimensionar las rutas, el perfil horario y la evaluación por línea, la recuperación y el coste de las medidas.
+- **Real**, leído de `observatorio.json` y de la red de Rodalies: los municipios, su grupo, distancia, viajes y alternativa; los viajes perdidos y la acción de cada municipio (misma regla que el Planificador); el efecto de cada incidencia por municipio; la subida del bus del AMB en el corte de Gavà; el efecto de la avería de la R2 Sud en los barrios con estación (notebook 04), y la motorización y la posición en el índice del Observatorio. Los nombres de los barrios de cada estación están en `demo_data.json` (`estaciones_barrio`, sacados del Geoportal), porque `observatorio.json` no los trae.
+- Respecto a los mockups originales: no hay índice de vulnerabilidad combinado (se muestra la posición real en el índice del Observatorio), ni códigos de ruta, ni concesionarias o declaraciones con nombre propio.
+- `demo.js` repite `coefMunicipio`, `simular` y `accionGestion` de `observatorio.js`: si cambian allí, hay que cambiarlas también aquí.
 
 ## Simulador: cómo calcula
 
@@ -58,5 +79,5 @@ Duración > 1 día: no observado. Se da un rango entre «solo el primer día» y
 ## Trabajo futuro
 
 - **Índice de vulnerabilidad combinado** (dependencia, alternativa, motorización y renta): el rango actual sigue siendo el efecto medio en los días de caos.
-- **Vida media de una disrupción** (Montcada 2024, Gavà 2023): ahora se muestra la evidencia cualitativa.
+- **Vida media de una disrupción** (Montcada 2024, Gavà 2023): en los viajes se muestra la evidencia cualitativa; en el bus del AMB, la persistencia del corte de Gavà está en *Laboratorio → Cambio de medio*.
 - **Flujos animados** entre municipios y barrios (última prioridad de la propuesta).
